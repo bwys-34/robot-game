@@ -4,6 +4,8 @@
 
 ## 采购屏幕性能测试
 
+厂家没有手柄时，可先打开 [手柄环境预检](../../gamepad-environment-check.html)。这是无外部依赖的单文件页面，检查 Gamepad 接口、安全访问、权限策略和实际调用，支持复制简明报告及下载 JSON。空列表不判故障；环境正常不代表底层驱动或实体手柄兼容通过。页面附带的 WebGL 信息也不替代下面的实际性能测试。判定单测：`node --test test/gamepad-environment.test.js`；浏览器验证：`node work/gamepad-environment/qa.cjs`（本地服务默认 8765）。
+
 日常开发可直接打开[本机开发压测](map-check/?standard=dev)。普通档每段平均 ≥42 FPS、P95 ≤36 ms，加压及持续档 ≥30 FPS、P95 ≤50 ms，两档都要求零次 ≥100 ms 卡顿。默认采购入口仍按采购线评分。复制报告含本次评分标准、模型版本和每档阈值。
 
 2026-11-28 本地驾驶页与写实压测共用 `assets/g1-drive.glb`（78,606 面，1,454,396 字节），探索页使用原精细模型。生成命令为 `blender --background --factory-startup --python-exit-code 1 --python tools/build-g1-model.py -- --drive-only`（仓库根目录）。压力档将四个静态人物各自的同材质部件合并，保留原人物、镜头与绘制像素。
