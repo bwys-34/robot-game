@@ -2,6 +2,18 @@
 (function(){
  'use strict';
  const $=id=>document.getElementById(id),body=document.body,viewer=$('viewer');body.classList.add('kb','kb-model');
+ const viewport=window.visualViewport;
+ function fitToViewport(){
+  // Older Android browsers can keep 100vh taller than the visible page.
+  if(viewport&&Math.abs(viewport.scale-1)>.01)return;
+  const height=Math.floor(viewport?.height||window.innerHeight);
+  if(height>0)body.style.setProperty('--g1-visible-height',height+'px');
+ }
+ viewport?.addEventListener('resize',fitToViewport);
+ window.addEventListener('resize',fitToViewport);
+ window.addEventListener('pageshow',fitToViewport);
+ document.addEventListener('fullscreenchange',fitToViewport);
+ fitToViewport();
  const make=(tag,cls,html)=>{const n=document.createElement(tag);n.className=cls;if(html)n.innerHTML=html;return n;};
  const bar=document.querySelector('.topbar');bar.className='topbar kb-bar';
  const brand=bar.querySelector('.brand');brand.className='kb-back';brand.href='../../index.html#robot/143';brand.innerHTML='<span aria-hidden="true">‹</span>档案';
@@ -139,8 +151,9 @@
  const extra=make('details','kb-observe-extra','<summary>运动链与姿态分析</summary>');
  const extraActions=make('div','kb-extra-actions');extraActions.append($('chain-preset'),$('play-knee'),$('select-knee'));extra.append(extraActions,$('safety-panel'));list.append(extra);
  const originalActionRow=document.querySelector('.joint-actions');originalActionRow.hidden=true;
- const status=$('joint-status');status.classList.add('kb-status');viewer.append(status);
- const credit=make('a','kb-credit','模型来源 · Unitree 官方开源 · 模型限位 ≠ 实物安全运动范围');credit.href=document.querySelector('footer a').href;credit.target='_blank';credit.rel='noopener noreferrer';viewer.append(credit);
+ const footer=viewer.querySelector('.kb-stage-footer');
+ const status=$('joint-status');status.classList.add('kb-status');footer.insertBefore(status,footer.querySelector('.viewer-toolbar'));
+ const credit=make('a','kb-credit','模型来源 · Unitree 官方开源 · 模型限位 ≠ 实物安全运动范围');credit.href=document.querySelector('footer a').href;credit.target='_blank';credit.rel='noopener noreferrer';footer.append(credit);
  const dock=make('nav','kb-dock');dock.setAttribute('aria-label','体验步骤');
  dock.innerHTML='<a href="../../index.html#robot/143"><span class="n">01</span>档案<small>了解背景</small></a><button type="button" data-kb-mode="observe"><span class="n">02</span>模型<small>观察结构</small></button><button type="button" data-kb-mode="challenge"><span class="n">03</span>摆姿<small>关节原理</small></button><a href="drive/"><span class="n">04</span>驾驶<small>操控实践</small></a>';body.append(dock);
  dock.addEventListener('click',e=>{const b=e.target.closest('[data-kb-mode]');if(b)$('mode-'+b.dataset.kbMode).click();});

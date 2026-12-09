@@ -1,5 +1,6 @@
 /* The same Scheme B controls adapt to shorter touchscreens and wide monitors. */
 body.kb { height:100vh; height:100dvh }
+body.kb-model { height:var(--g1-visible-height, 100vh); -webkit-text-size-adjust:100%; text-size-adjust:100% }
 @media (orientation:landscape), (max-width:899px), (max-height:1499px) {
   body.kb .kb-bar { flex-basis:62px; height:62px; gap:8px; padding:0 14px }
   body.kb .kb-space { min-width:0 }
@@ -50,15 +51,14 @@ body.kb { height:100vh; height:100dvh }
   body.kb-model #student-workbench,body.kb-model #student-joint-tools,body.kb-model .pose-game,body.kb-model .training-controls,body.kb-model .pose-game p,body.kb-model .training-controls p { font-size:15px }
   body.kb-model #student-workbench button,body.kb-model #student-workbench select,body.kb-model #student-joint-tools button,body.kb-model .pose-game button,body.kb-model .pose-game select,body.kb-model .training-controls button { min-height:44px; font-size:15px; padding:4px 10px }
   body.kb-model #student-balance,body.kb-model #student-coach { font-size:12px }
-  body.kb-model #student-balance { bottom:24% }
-  body.kb-model .student-coach { bottom:11% }
-  body.kb-model .viewer-toolbar { bottom:10px; gap:5px }
+  body.kb-model .kb-stage-footer { inset:auto 10px 10px; gap:5px }
+  body.kb-model .viewer-toolbar { gap:5px }
   body.kb-model .viewer-toolbar button { height:38px; min-height:38px; min-width:0; font-size:12px; padding:0 8px }
   body.kb-model .viewer-toolbar button span,body.kb-model .viewer-toolbar .fullscreen-label { font-size:12px }
   body.kb-model .viewer-toolbar svg { width:17px; height:17px }
   body.kb-model #replay-joint { font-size:0 }
   body.kb-model .kb-credit { display:none }
-  body.kb-model .kb-status { bottom:90px; left:12px; padding:5px 8px; font-size:13px; background:#f3f2ea }
+  body.kb-model .kb-status { padding:5px 8px; font-size:13px; background:#f3f2ea }
   body.kb-model #loading b,body.kb-model #pose-warning { font-size:16px }
   body.kb-model #loading small { font-size:12px }
   body.kb-drive #kb-courses { padding:0 10px; font-size:15px; display:block; flex-shrink:1; min-width:0; overflow:hidden; text-overflow:ellipsis }
@@ -129,12 +129,55 @@ body.kb { height:100vh; height:100dvh }
   body.kb-model .view-presets button { padding-inline:6px }
   body.kb-model .view-readout { padding-inline:7px }
   body.kb-model .kb-status,body.kb-model .viewer-toolbar #auto-rotate,body.kb-model .viewer-toolbar #reset { display:none }
-  body.kb-model .viewer-toolbar { left:auto; right:10px; transform:none }
-  body.kb-model[data-kb-panel=observe] .student-coach { bottom:19% }
-  body.kb-model[data-kb-panel=observe] #student-balance { bottom:32% }
   body.kb-drive #motion-label { display:none }
   body.kb-drive .kb-connection { font-size:11px }
   body.kb-drive .kb-touch-grid { grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.75fr) }
   body.kb-drive .kb-touch-grid .direction-pad { grid-template-columns:repeat(3,minmax(0,1fr)) }
   body.kb-drive .kb-touch-grid .turn-pad { min-width:0 }
+}
+
+@media (orientation:portrait) and (min-width:720px) {
+  body.kb-model .kb-bar { flex-basis:84px; height:84px; padding-inline:24px }
+  body.kb-model .kb-back,body.kb-model .kb-pill,body.kb-model .kb-icon { height:62px; min-height:62px; font-size:22px }
+  body.kb-model .kb-icon { width:62px; flex-basis:62px; padding:0 }
+  body.kb-model .kb-title { font-size:27px }
+  body.kb-model .kb-title small { font-size:14px }
+  body.kb-model>main { padding:0 22px }
+  body.kb-model .kb-dock { flex-basis:86px; height:86px; margin:6px 22px 12px; padding:6px; gap:5px }
+  body.kb-model .kb-dock a,body.kb-model .kb-dock button { font-size:22px; line-height:1.1 }
+  body.kb-model .kb-dock .n,body.kb-model .kb-dock small { font-size:14px }
+  body.kb-model #viewer { flex-basis:49%; height:auto }
+  body.kb-model[data-kb-panel=challenge] #viewer,body.kb-model[data-kb-panel=training] #viewer { flex-basis:44%; height:auto }
+  body.kb-model .kb-overlay { inset:16px 16px auto }
+  body.kb-model .kb-overlay-top,body.kb-model .view-readout,body.kb-model .view-presets button { height:54px; min-height:54px }
+  body.kb-model #azimuth,body.kb-model #view-name,body.kb-model .view-presets button { font-size:18px }
+  body.kb-model[data-kb-panel=challenge] #stage-task { width:min(42%,420px); min-height:66px; grid-template-columns:40px minmax(0,1fr); gap:0 10px; padding:8px 12px; border-radius:18px }
+  body.kb-model[data-kb-panel=challenge] #stage-step { width:40px; height:40px }
+  body.kb-model[data-kb-panel=challenge] #stage-step:after { font-size:18px }
+  body.kb-model[data-kb-panel=challenge] #stage-instruction { font-size:20px }
+  body.kb-model[data-kb-panel=challenge] #stage-task-detail { font-size:14px }
+  body.kb-model .kb-stage-footer { inset:auto 16px 9px; gap:6px }
+  body.kb-model #student-coach,body.kb-model #student-balance,body.kb-model .kb-status { font-size:17px }
+  body.kb-model .kb-status { padding:6px 10px }
+  body.kb-model .viewer-toolbar button { height:48px; min-height:48px; min-width:48px; padding:0 12px; gap:6px; font-size:18px }
+  body.kb-model .viewer-toolbar button span,body.kb-model .viewer-toolbar .fullscreen-label { font-size:18px }
+  body.kb-model .viewer-toolbar svg { width:22px; height:22px }
+  body.kb-model .observation-panel,body.kb-model[data-kb-panel=observe] .observation-panel { padding:12px 14px }
+  body.kb-model .observation-panel .joint-panel { gap:8px }
+  body.kb-model .kb-joint-picker { width:100% }
+  body.kb-model .kb-joint-picker,body.kb-model[data-kb-panel=observe] .kb-joint-picker,body.kb-model .kb-joints,body.kb-model .kb-joint-settings { gap:6px }
+  body.kb-model .kb-joint-picker button,body.kb-model[data-kb-panel=challenge] .kb-joint-picker button,
+  body.kb-model[data-kb-panel=challenge] .kb-joint-settings button { height:50px; min-height:44px; font-size:20px }
+  body.kb-model .kb-joint-head,body.kb-model[data-kb-panel=observe] .kb-joint-head { height:auto; min-height:54px }
+  body.kb-model .kb-more-joints { margin-bottom:3px; font-size:16px }
+  body.kb-model #active-part-label,body.kb-model[data-kb-panel=challenge] .kb-joint-head #active-part-label { font-size:29px }
+  body.kb-model .angle-value output,body.kb-model[data-kb-panel=challenge] .angle-value output { font-size:55px }
+  body.kb-model #knee-angle,body.kb-model[data-kb-panel=challenge] #knee-angle { height:54px; min-height:54px }
+  body.kb-model #knee-angle::-webkit-slider-runnable-track { height:12px }
+  body.kb-model #knee-angle::-webkit-slider-thumb,body.kb-model[data-kb-panel=challenge] #knee-angle::-webkit-slider-thumb { width:48px; height:48px; margin-top:-18px; border-width:4px }
+  body.kb-model .limit-labels span { font-size:16px }
+  body.kb-model #student-joint-tools,body.kb-model #student-workbench { font-size:18px }
+  body.kb-model #student-joint-tools button,body.kb-model #student-workbench button,
+  body.kb-model #student-workbench select,body.kb-model #student-workbench input[type=number] { min-height:44px; font-size:18px; padding:4px 10px }
+  body.kb-model [data-workbench=blocks]>label { display:inline-flex; align-items:center; gap:6px; min-height:44px }
 }

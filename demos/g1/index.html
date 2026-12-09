@@ -23,9 +23,9 @@
   <link rel="stylesheet" href="model-notes.css?v=layout-restored-1">
   <link rel="stylesheet" href="kiosk-layout.css?v=2026-11-04-1">
   <link rel="stylesheet" href="layout-b-shared.css?v=20261209">
-  <link rel="stylesheet" href="kiosk-b.css?v=20261208-first-paint">
-  <link rel="stylesheet" href="student.css?v=20261208-b2">
-  <link rel="stylesheet" href="layout-b-responsive.css?v=20261208-b2">
+  <link rel="stylesheet" href="kiosk-b.css?v=20261209-portrait">
+  <link rel="stylesheet" href="student.css?v=20261209-portrait">
+  <link rel="stylesheet" href="layout-b-responsive.css?v=20261209-portrait">
 </head>
 <body data-g1-layout="pending">
   <p id="g1-layout-status" role="status">正在准备 G1 界面…</p>
@@ -40,7 +40,10 @@
         <div id="canvas-host"></div>
         <div id="training-drag-cue" class="training-drag-cue" aria-hidden="true" hidden><span id="training-drag-arrow">↔</span><small>按住亮起的部位拖动</small></div>
         <div id="loading" role="status"><span class="loader-ring" aria-hidden="true"></span><b id="loading-message">正在装配 G1…</b><small>加载官方样机的三维外形</small><button id="retry" hidden>重新加载</button></div>
-        <div class="viewer-toolbar" aria-label="模型操作">
+        <div class="kb-stage-footer">
+          <output id="student-balance" hidden></output>
+          <div id="student-coach" class="student-coach" hidden><span id="student-coach-first">① 选关节</span><b id="student-next-action">② 拖动关节或滑块</b><span id="student-coach-last">③ 比较质心变化</span></div>
+          <div class="viewer-toolbar" aria-label="模型操作">
           <button id="auto-rotate" disabled aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6.1 7a7 7 0 0 1 11.6-1L20 9M4 15l2.3 3a7 7 0 0 0 11.6-1"/></svg><span>自动旋转</span></button>
           <span class="toolbar-divider"></span>
           <button id="zoom-out" disabled aria-label="缩小"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
@@ -48,6 +51,7 @@
           <span class="toolbar-divider"></span>
           <button id="reset" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M5 10a7 7 0 1 1 0 6"/></svg><span>复位</span></button>
           <button id="fullscreen" aria-label="全屏查看" title="全屏显示整个网页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg><span class="fullscreen-label">全屏</span></button>
+        </div>
         </div>
       </div>
       <aside class="observation-panel">
@@ -58,7 +62,6 @@
           <div id="stage-task" class="stage-task"><span id="stage-step">03 · 摆姿工坊</span><b id="stage-instruction">用关节搭出姿态，再检查质心</b><small id="stage-task-detail">工程挑战 · 动作积木 · 关键帧</small></div>
           <p class="gesture-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M8 8l-4 4 4 4m8-8 4 4-4 4"/></svg><span id="gesture-copy">拖部位摆姿势 · 拖空白转视角</span></p>
           <div id="training-legend" class="training-legend" hidden><i></i>金色虚线 · 目标姿态</div>
-          <div id="student-coach" class="student-coach" hidden><span id="student-coach-first">① 选关节</span><b id="student-next-action">② 拖动关节或滑块</b><span id="student-coach-last">③ 比较质心变化</span></div><output id="student-balance" hidden></output>
           <div id="joint-caption" hidden><span id="caption-label">左膝 · 模型角度</span><b id="stage-angle">0°</b></div>
           <div id="pose-warning" role="status" hidden></div>
           <div id="fall-notice" role="alert" hidden><b>失去平衡！</b><span>质心持续越界，试着复位后再探索。</span><button id="recover-pose">复位，再试一次 ↗</button></div>
@@ -134,7 +137,7 @@
     <footer><span>观察，让好奇心多转一圈。</span><a href="https://github.com/unitreerobotics/unitree_ros/tree/15ebe53f4cd77e7d745ae83b9d7ff90e685e8998/robots/g1_description" target="_blank" rel="noopener noreferrer">模型来源 · Unitree Robotics ↗</a></footer>
   </main>
   <button id="fullscreen-reenter" class="fullscreen-reenter" hidden>返回全屏 ↗</button>
-  <script src="app.js?v=20261208-b2" defer></script>
-  <script src="kiosk-b.js?v=20261208-first-paint" defer onerror="document.getElementById('g1-layout-status').textContent='界面加载失败，请刷新页面重试。'"></script>
+  <script src="app.js?v=20261209-portrait" defer></script>
+  <script src="kiosk-b.js?v=20261209-portrait" defer onerror="document.getElementById('g1-layout-status').textContent='界面加载失败，请刷新页面重试。'"></script>
 </body>
 </html>

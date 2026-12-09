@@ -14,10 +14,10 @@
 #student-frames>div[data-unsafe] { background:#f1c8b9; outline:1px solid #a73e2d }
 #student-frames input { width:4em }
 #student-joint-tools { font-size:.9em }
-#student-balance,.student-coach { position:absolute; z-index:7; pointer-events:none; color:#17231b; left:3%; background:#f3f2ea; border:1px solid #c3cbb6 }
-#student-balance { bottom:24%; max-width:84%; padding:.4em .65em; border-radius:12px; font-variant-numeric:tabular-nums }
+#student-balance,.student-coach { color:#17231b; background:#f3f2ea; border:1px solid #c3cbb6 }
+#student-balance { justify-self:start; max-width:100%; padding:.4em .65em; border-radius:12px; font-variant-numeric:tabular-nums }
 #student-balance[data-state=outside] { background:#f3ccbf; color:#70291c }
-.student-coach { display:flex; align-items:center; justify-content:space-between; gap:.5em; right:3%; bottom:15%; padding:.38em .6em; border-radius:12px }
+.student-coach { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5em; padding:.38em .6em; border-radius:12px }
 .student-coach b { color:#405718 }
 body.kb-model #student-coach,body.kb-model #student-balance { font-size:clamp(18px,2.2vw,25px) }
 body.kb-model #student-joint-tools,body.kb-model #student-workbench { font-size:clamp(18px,2.3vw,25px) }
@@ -40,7 +40,6 @@ body.kb-model[data-kb-panel=challenge] #knee-angle::-webkit-slider-thumb { heigh
 body.kb-model[data-kb-panel=challenge] #viewer { flex-basis:min(960px,51dvh); height:min(960px,51dvh) }
 body.kb-model[data-kb-panel=challenge] .kb-observe-extra { display:block!important }
 body.kb-model[data-kb-panel=challenge] .kb-joint-head #active-part-label { font-size:clamp(26px,3.3vw,38px) }
-@media(max-width:650px){.student-coach{font-size:.68rem;bottom:18%}#student-balance{font-size:.75rem;bottom:28%}}
 #student-workbench,#student-joint-tools { width:100%; align-self:stretch }
 #student-slider-target { display:block; font-size:.85em; color:#547229; font-weight:650 }
 body.kb-model[data-kb-panel=challenge] #viewer { flex-basis:min(900px,47dvh); height:min(900px,47dvh) }

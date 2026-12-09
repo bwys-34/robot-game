@@ -162,7 +162,6 @@ async function start() {
         $('view-name').textContent='手柄自由视角';
       }});
     }
-    viewer.append($('student-coach'),$('student-balance'));
     const initialMode=new URLSearchParams(location.search).get('mode')==='challenge'?'challenge':'observe';
     if(!gamepadTest)$('mode-'+initialMode).click();
     $('loading').hidden = true;
