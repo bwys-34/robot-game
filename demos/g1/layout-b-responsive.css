@@ -1,0 +1,140 @@
+/* The same Scheme B controls adapt to shorter touchscreens and wide monitors. */
+body.kb { height:100vh; height:100dvh }
+@media (orientation:landscape), (max-width:899px), (max-height:1499px) {
+  body.kb .kb-bar { flex-basis:62px; height:62px; gap:8px; padding:0 14px }
+  body.kb .kb-space { min-width:0 }
+  body.kb .kb-back,body.kb .kb-pill,body.kb .kb-icon { height:44px; min-height:44px; border-radius:24px; font-size:15px; padding:0 12px }
+  body.kb .kb-back { gap:5px }
+  body.kb .kb-back span { font-size:28px }
+  body.kb .kb-icon { width:44px; flex-basis:44px; padding:0; font-size:22px }
+  body.kb .kb-title { min-width:0; font-size:17px; overflow:hidden }
+  body.kb .kb-title b { overflow:hidden; text-overflow:ellipsis }
+  body.kb .kb-title small { display:none }
+  body.kb .kb-dock { flex-basis:60px; height:60px; margin:4px 12px 10px; padding:4px; border-radius:32px; gap:3px }
+  body.kb .kb-dock a,body.kb .kb-dock button { border-radius:27px; font-size:15px; line-height:1.12 }
+  body.kb .kb-dock .n { font-size:11px }
+  body.kb .kb-dock small { font-size:11px }
+  body.kb .kb-sheet-card { min-height:0; max-height:calc(100vh - 24px); max-height:calc(100dvh - 24px); width:min(100%,820px); margin:0 auto; padding:16px; border-radius:22px 22px 0 0; gap:12px }
+  body.kb .kb-sheet-head h2 { font-size:23px }
+  body.kb .kb-sheet-card p,body.kb .kb-note { font-size:15px }
+  body.kb .kb-sheet-card button,body.kb .kb-sheet-card select { min-height:43px; padding:4px 10px; font-size:15px }
+  body.kb .kb-sheet-row { grid-template-columns:minmax(66px,1fr) minmax(0,3fr); gap:8px }
+  body.kb .kb-sheet-row>label,body.kb .kb-note span { font-size:14px }
+  body.kb-model>main { padding:0 12px }
+  body.kb-model #viewer,
+  body.kb-model[data-kb-panel=challenge] #viewer,
+  body.kb-model[data-kb-panel=training] #viewer { height:43vh; flex-basis:43vh; min-height:0; border-radius:18px }
+  body.kb-model #viewer:after { background-size:36px 36px }
+  body.kb-model .kb-overlay { inset:10px 10px auto }
+  body.kb-model .kb-overlay-top { height:42px; gap:5px }
+  body.kb-model .view-presets { gap:4px }
+  body.kb-model .view-readout,body.kb-model .view-presets button { height:40px; min-height:40px; padding:0 10px; border-radius:22px }
+  body.kb-model #azimuth,body.kb-model #view-name,body.kb-model .view-presets button { font-size:13px }
+  body.kb-model[data-kb-panel=challenge] #stage-task { width:min(95%,480px); grid-template-columns:34px 1fr; min-height:50px; padding:6px 9px; border-radius:14px; gap:0 8px }
+  body.kb-model[data-kb-panel=challenge] #stage-step { width:34px; height:34px }
+  body.kb-model[data-kb-panel=challenge] #stage-step:after { font-size:15px }
+  body.kb-model[data-kb-panel=challenge] #stage-instruction { font-size:15px }
+  body.kb-model[data-kb-panel=challenge] #stage-task-detail { font-size:12px }
+  body.kb-model .observation-panel,body.kb-model[data-kb-panel=observe] .observation-panel { padding:10px 4px }
+  body.kb-model .observation-panel .joint-panel { gap:9px; max-width:none }
+  body.kb-model .kb-joint-head,body.kb-model[data-kb-panel=observe] .kb-joint-head { height:auto; min-height:45px }
+  body.kb-model .kb-more-joints { font-size:13px; min-height:26px }
+  body.kb-model #active-part-label,body.kb-model[data-kb-panel=challenge] .kb-joint-head #active-part-label { font-size:24px }
+  body.kb-model .angle-value output,body.kb-model[data-kb-panel=challenge] .angle-value output { font-size:40px }
+  body.kb-model .limit-labels span { font-size:13px }
+  body.kb-model #knee-angle,body.kb-model[data-kb-panel=challenge] #knee-angle { min-height:44px; height:44px }
+  body.kb-model #knee-angle::-webkit-slider-runnable-track { height:10px }
+  body.kb-model #knee-angle::-webkit-slider-thumb,body.kb-model[data-kb-panel=challenge] #knee-angle::-webkit-slider-thumb { width:42px; height:42px; margin-top:-16px; border-width:3px }
+  body.kb-model .kb-joint-picker,.kb-model .kb-joints,.kb-model .kb-joint-settings { gap:5px }
+  body.kb-model .kb-joint-picker button,body.kb-model[data-kb-panel=challenge] .kb-joint-picker button,body.kb-model[data-kb-panel=challenge] .kb-joint-settings button { height:42px; min-height:42px; font-size:15px; padding:0 6px }
+  body.kb-model #student-workbench,body.kb-model #student-joint-tools,body.kb-model .pose-game,body.kb-model .training-controls,body.kb-model .pose-game p,body.kb-model .training-controls p { font-size:15px }
+  body.kb-model #student-workbench button,body.kb-model #student-workbench select,body.kb-model #student-joint-tools button,body.kb-model .pose-game button,body.kb-model .pose-game select,body.kb-model .training-controls button { min-height:44px; font-size:15px; padding:4px 10px }
+  body.kb-model #student-balance,body.kb-model #student-coach { font-size:12px }
+  body.kb-model #student-balance { bottom:24% }
+  body.kb-model .student-coach { bottom:11% }
+  body.kb-model .viewer-toolbar { bottom:10px; gap:5px }
+  body.kb-model .viewer-toolbar button { height:38px; min-height:38px; min-width:0; font-size:12px; padding:0 8px }
+  body.kb-model .viewer-toolbar button span,body.kb-model .viewer-toolbar .fullscreen-label { font-size:12px }
+  body.kb-model .viewer-toolbar svg { width:17px; height:17px }
+  body.kb-model #replay-joint { font-size:0 }
+  body.kb-model .kb-credit { display:none }
+  body.kb-model .kb-status { bottom:90px; left:12px; padding:5px 8px; font-size:13px; background:#f3f2ea }
+  body.kb-model #loading b,body.kb-model #pose-warning { font-size:16px }
+  body.kb-model #loading small { font-size:12px }
+  body.kb-drive #kb-courses { padding:0 10px; font-size:15px; display:block; flex-shrink:1; min-width:0; overflow:hidden; text-overflow:ellipsis }
+  body.kb-drive #kb-courses small { font-size:12px }
+  body.kb-drive #drive-pause:after,body.kb-drive #drive-reset:after { font-size:22px }
+  body.kb-drive .stage { flex-basis:42vh; height:42vh; margin:0 12px; border-radius:17px }
+  body.kb-drive .stage-top { top:10px; right:10px; height:40px }
+  body.kb-drive .stage-top>div { gap:5px }
+  body.kb-drive .stage-top button,body.kb-drive .kb-connection { min-height:38px; height:38px; border-radius:20px; padding:0 10px; font-size:13px }
+  body.kb-drive .stage-top kbd { font-size:13px }
+  body.kb-drive .kb-connection { top:10px; left:10px }
+  body.kb-drive .stage-bottom { bottom:10px; left:10px; right:10px; gap:6px }
+  body.kb-drive .stage-bottom>div:first-child { border-radius:14px; padding:7px 10px; gap:4px }
+  body.kb-drive #speed { font-size:26px }
+  body.kb-drive .stage-bottom small,body.kb-drive #motion-label { font-size:11px }
+  body.kb-drive .telemetry { gap:4px!important }
+  body.kb-drive .telemetry>span { border-radius:12px; padding:5px 8px; font-size:10px }
+  body.kb-drive .telemetry b { margin-left:0; font-size:15px }
+  body.kb-drive .kb-start { bottom:57px; min-width:0; white-space:nowrap; min-height:46px; padding:0 14px; font-size:16px }
+  body.kb-drive .kb-start span { min-width:0; padding:4px 7px; font-size:13px }
+  body.kb-drive .drive-modes { flex-basis:54px; height:54px; margin:6px 12px 0; padding:4px; border-radius:24px }
+  body.kb-drive .drive-modes>div { height:46px; gap:3px }
+  body.kb-drive .drive-modes button { height:46px; min-height:46px; font-size:clamp(10px,2.8vw,15px); border-radius:22px }
+  body.kb-drive .drive-modes button span { font-size:8px }
+  body.kb-drive .dashboard { padding:8px 14px; gap:8px }
+  body.kb-drive .kb-drive-knowledge { min-height:0; margin:6px 14px 0; padding:6px 9px; gap:6px }
+  body.kb-drive .kb-drive-knowledge>b,body.kb-drive .dashboard p,body.kb-drive .dashboard small { font-size:14px }
+  body.kb-drive .mission-card,body.kb-drive #challenge-panel,body.kb-drive #reception-panel,body.kb-drive #hoist-panel,body.kb-drive #lab-panel,body.kb-drive #stage-transport-panel { font-size:15px }
+  body.kb-drive .dashboard button:not(.kb-key):not(.kb-all-keys):not([data-hold]):not([data-drive-speed]),body.kb-drive .dashboard select { min-height:44px; font-size:15px; padding:4px 10px }
+  body.kb-drive .dashboard [data-hold] { min-height:48px; font-size:23px; border-radius:16px }
+  body.kb-drive #reception-readings div { padding:4px 6px }
+  body.kb-drive[data-kb-context=reception] .dashboard #reception-panel button,body.kb-drive[data-kb-context=reception] .dashboard #reception-depth { font-size:14px; min-height:40px }
+  body.kb-drive[data-kb-context=reception] #reception-panel h2 { font-size:21px }
+  body.kb-drive[data-kb-context=reception] .stage .map-card { top:57px; right:10px; width:clamp(104px,17vw,158px) }
+  body.kb-drive[data-kb-context=reception] .stage #minimap { height:auto }
+  body.kb-drive>main>#reception-directions { margin:0 12px; padding:4px 0 }
+  body.kb-drive>main>#reception-directions button { min-height:48px; border-radius:16px; font-size:24px }
+  body.kb-drive .kb-sheet-card .kb-course { min-height:83px; padding:6px; gap:8px; border-radius:15px }
+  body.kb-drive .kb-course-thumb { width:66px; height:60px; flex-basis:66px; border-radius:10px }
+  body.kb-drive .kb-course-tag,body.kb-drive .kb-course-copy b,body.kb-drive .kb-course-copy small { font-size:13px }
+  body.kb-drive .kb-sheet #device-select,body.kb-drive .kb-sheet #pad-layout,
+  body.kb-drive .kb-sheet #hoist-toggle,body.kb-drive .kb-sheet #sound-toggle,body.kb-drive .kb-sheet #haptic-toggle,
+  body.kb-drive .kb-audio-options>button,body.kb-drive .kb-audio-categories>button { min-height:42px; min-width:0; font-size:14px; padding:4px 8px }
+  body.kb-drive .kb-audio-options,body.kb-drive .kb-audio-categories { flex-wrap:wrap }
+  body.kb-drive .kb-touch-notice,body.kb-drive .kb-touch-grid small { font-size:12px }
+  body.kb-drive .kb-touch-grid { gap:7px }
+  body.kb-drive .kb-touch-grid .direction-pad,body.kb-drive .kb-touch-grid .turn-pad { grid-auto-rows:minmax(44px,auto); gap:4px }
+  body.kb-drive .kb-touch-grid button { min-width:0; min-height:44px; padding:3px; font-size:14px }
+  body.kb-drive .kb-key { min-height:60px; padding:6px 9px; gap:5px; font-size:14px; border-radius:16px }
+  body.kb-drive .kb-key-copy b,body.kb-drive .kb-key-copy small { font-size:14px }
+  body.kb-drive .kb-key kbd { min-height:30px; height:30px; line-height:30px; font-size:14px; padding:0 7px }
+  body.kb-drive .kb-key-panel h3,body.kb-drive .kb-all-keys { font-size:15px }
+}
+@media (orientation:landscape) and (min-width:760px) {
+  body.kb-model>main { padding:0 18px }
+  body.kb-model .exhibit { display:grid; grid-template-columns:minmax(0,1.06fr) minmax(0,1fr); gap:14px; grid-template-rows:minmax(0,1fr) }
+  body.kb-model #viewer,body.kb-model[data-kb-panel=challenge] #viewer,body.kb-model[data-kb-panel=training] #viewer { height:100%; min-height:0 }
+  body.kb-drive>main { display:grid; padding:0 18px; column-gap:14px; grid-template-columns:minmax(0,1.06fr) minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr) auto }
+  body.kb-drive .stage { grid-column:1; grid-row:1 / -1; height:100%; margin:0 }
+  body.kb-drive .drive-modes { grid-column:2; grid-row:1; margin:0 }
+  body.kb-drive .kb-drive-knowledge { grid-column:2; grid-row:2; margin-inline:0 }
+  body.kb-drive .dashboard { grid-column:2; grid-row:3; margin:0; padding-inline:0 }
+  body.kb-drive>main>#reception-directions { grid-column:2; grid-row:4; margin:0 }
+}
+@media (max-width:475px) {
+  body.kb .kb-bar { padding:0 9px; gap:4px }
+  body.kb .kb-bar .kb-back,body.kb .kb-bar .kb-pill { padding-inline:8px }
+  body.kb-model .view-presets button { padding-inline:6px }
+  body.kb-model .view-readout { padding-inline:7px }
+  body.kb-model .kb-status,body.kb-model .viewer-toolbar #auto-rotate,body.kb-model .viewer-toolbar #reset { display:none }
+  body.kb-model .viewer-toolbar { left:auto; right:10px; transform:none }
+  body.kb-model[data-kb-panel=observe] .student-coach { bottom:19% }
+  body.kb-model[data-kb-panel=observe] #student-balance { bottom:32% }
+  body.kb-drive #motion-label { display:none }
+  body.kb-drive .kb-connection { font-size:11px }
+  body.kb-drive .kb-touch-grid { grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.75fr) }
+  body.kb-drive .kb-touch-grid .direction-pad { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  body.kb-drive .kb-touch-grid .turn-pad { min-width:0 }
+}
