@@ -44,11 +44,3 @@ body.kb .kb-note{border-left:6px solid var(--lime-deep);background:rgba(255,255,
 body.kb .kb-note b{color:var(--ink)}
 body.kb .kb-note span{font-size:22px;letter-spacing:.12em;color:var(--lime-deep);font-weight:700;margin-right:18px}
 @media(prefers-reduced-motion:reduce){body.kb *,body.kb *:after,body.kb *:before{animation:none!important;transition:none!important}}
-/* Reveal the Scheme B shell once its controls have been placed, before WebGL finishes loading. */
-body[data-g1-layout=pending] { background:#f3f2ea; overflow:hidden }
-body[data-g1-layout=pending]>:not(#g1-layout-status) { visibility:hidden; opacity:0; pointer-events:none }
-#g1-layout-status { display:none }
-body[data-g1-layout=pending]>#g1-layout-status {
- position:fixed; inset:0; margin:0; display:grid; place-items:center; color:#17231b;
- font:600 clamp(16px,2vw,28px)/1.5 "Microsoft YaHei",system-ui,sans-serif;
-}

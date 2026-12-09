@@ -18,20 +18,20 @@ const ready=server?new Promise((resolve,reject)=>{server.stdout.once('data',reso
  page.on('pageerror',error=>errors.push(error.message));page.on('response',res=>{if(res.status()>=400&&!res.url().endsWith('/favicon.ico'))errors.push(res.status()+' '+res.url());});
  const shot=name=>page.screenshot({path:path.join(out,name+'.png')});
  async function openWithDelayedLayout(url){
-  const script=/\/kiosk-b\.js\?/;
+  const layoutAssets=/\/(?:kiosk-b\.js|layout-b-shared\.css)\?/;
   let release;
   const firstPaint=new Promise(resolve=>{release=resolve;});
-  await page.route(script,async route=>{await firstPaint;await route.continue();});
+  await page.route(layoutAssets,async route=>{await firstPaint;await route.continue();});
   try{
    await page.goto(url,{waitUntil:'commit'});
    await page.locator('#g1-layout-status').waitFor({state:'visible'});
    await page.locator('main').waitFor({state:'attached'});
    assert.equal(await page.locator('body>header,body>main').evaluateAll(nodes=>
     nodes.some(node=>node.getClientRects().length&&getComputedStyle(node).visibility==='visible'&&getComputedStyle(node).opacity!=='0')
-   ),false,'浏览器等待布局脚本时不应绘制旧排版');
+   ),false,'布局样式和脚本到达前应隐藏旧排版');
   }finally{release();}
   await page.waitForSelector('body[data-g1-layout=ready] .kb-dock');
-  await page.unroute(script);
+  await page.unroute(layoutAssets);
  }
  try{
   await openWithDelayedLayout(base+'/demos/g1/');await page.waitForSelector('body[data-kb-panel=observe]');
@@ -71,6 +71,9 @@ const ready=server?new Promise((resolve,reject)=>{server.stdout.once('data',reso
   assert.match(await page.locator('#student-frame-result').textContent(),/质心越界/);
   await shot('unstable-transition');
   await openWithDelayedLayout(base+'/demos/g1/drive/');await page.waitForSelector('body[data-ready=true]');
+  await page.waitForSelector('body[data-kb-source=manual]');
+  const [touchGrid,workButton]=await Promise.all([page.locator('.kb-touch-grid').boundingBox(),page.locator('#student-drive-play').boundingBox()]);
+  assert(touchGrid.y+touchGrid.height<=workButton.y,JSON.stringify({touchGrid,workButton}));
   await page.locator('#drive-start').click();
   await page.locator('[data-drive-mode=stand]').click();
   await page.locator('#student-drive-play').click();

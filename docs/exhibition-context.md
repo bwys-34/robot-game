@@ -10,7 +10,7 @@
 
 首次进入和刷新时，先显示方案 B 的加载提示，布局就绪后直接打开指定的摆姿或驾驶课程，三维资产可继续加载。Windows 主屏报告 1920×1080，工作区报告 1920×1020。Edge 用这两个尺寸、窄窗口和 1080×1800／1080×1920 展厅视口验证展台、底栏与方向键无重叠，修正了宽屏模型展台的旧版顶偏移。实际布局以浏览器视口为准。
 
-发布入口为 GitHub Pages 的 main 分支。发布前正式提交为 `0e3ac13da4795b96730dae7fcc0d89168a02a75b`，已保存到 `release/stable-before-g1-student-2026-12-09`。若需回退，用 `git revert --no-edit release/g1-student-2026-12-09` 创建撤销提交，再推送 main 并核对 Pages 部署和旧版文件哈希。
+发布入口为 GitHub Pages 的 main 分支。发布前正式提交为 `0e3ac13da4795b96730dae7fcc0d89168a02a75b`，已保存到 `release/stable-before-g1-student-2026-12-09`。若需回退，用 `git revert --no-edit release/g1-student-2026-12-09-first-paint release/g1-student-2026-12-09` 撤销两次提交，再推送 main 并核对 Pages 部署和旧版文件哈希。
 
 ## 无手柄环境预检（2026-11-29，用户批准发布）
 

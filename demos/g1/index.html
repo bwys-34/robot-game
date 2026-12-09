@@ -6,6 +6,15 @@
   <meta name="theme-color" content="#eef3ef">
   <title>G1 · 换个角度看机器人</title>
   <link rel="icon" href="data:,">
+  <style>
+    body[data-g1-layout=pending] { background:#f3f2ea; overflow:hidden }
+    body[data-g1-layout=pending]>:not(#g1-layout-status) { visibility:hidden; opacity:0; pointer-events:none }
+    #g1-layout-status { display:none }
+    body[data-g1-layout=pending]>#g1-layout-status {
+      position:fixed; inset:0; margin:0; display:grid; place-items:center; color:#17231b;
+      font:600 clamp(16px,2vw,28px)/1.5 "Microsoft YaHei",system-ui,sans-serif;
+    }
+  </style>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="fullscreen.css">
   <link rel="stylesheet" href="knee.css">
@@ -13,7 +22,7 @@
   <link rel="stylesheet" href="training.css">
   <link rel="stylesheet" href="model-notes.css?v=layout-restored-1">
   <link rel="stylesheet" href="kiosk-layout.css?v=2026-11-04-1">
-  <link rel="stylesheet" href="layout-b-shared.css?v=20261208-first-paint">
+  <link rel="stylesheet" href="layout-b-shared.css?v=20261209">
   <link rel="stylesheet" href="kiosk-b.css?v=20261208-first-paint">
   <link rel="stylesheet" href="student.css?v=20261208-b2">
   <link rel="stylesheet" href="layout-b-responsive.css?v=20261208-b2">

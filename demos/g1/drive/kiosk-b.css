@@ -51,7 +51,7 @@ body.kb-drive .kb-key-copy>b{display:block;font-size:30px;white-space:nowrap;col
 body.kb-drive .kb-key-copy>small{display:block;font-size:22px;color:var(--muted);line-height:1.4}
 body.kb-drive .kb-all-keys{height:104px;min-height:104px;border-radius:52px;display:flex;align-items:center;justify-content:center;gap:14px;font-size:32px;font-weight:700;border:2px solid var(--hair);background:rgba(255,255,255,.7);color:var(--ink)}
 body.kb-drive .kb-all-keys small{font-family:var(--num);font-size:22px;font-weight:500;padding:6px 14px;border-radius:20px;background:rgba(23,35,27,.1)}
-body.kb-drive .kb-touch-panel{display:flex;flex-direction:column;gap:22px;flex:1;min-height:0}
+body.kb-drive .kb-touch-panel{display:flex;flex-direction:column;gap:22px;flex:1 0 auto}
 body.kb-drive .kb-touch-notice{border-radius:26px;background:var(--warm);color:var(--warm-ink);padding:18px 26px;font-size:24px;line-height:1.5;margin:0}
 body.kb-drive .kb-touch-grid{flex:1;display:grid;grid-template-columns:420px 1fr 260px;gap:22px;align-items:center}
 body.kb-drive .direction-pad{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,128px);gap:10px;margin:0;padding:0;border:0;background:none;width:100%}
