@@ -1,4 +1,3 @@
-import {keyframeDuration,sampleKeyframes,type Keyframe,type JointAngles} from './student-motion';
 import {DRIVE_CONFIG,DRIVE_MODES,passiveMode,type DriveCommand,type DriveObstacle,type DriveMode,type DriveSpeed} from './drive-config';
 import {DRIVE_ACTIONS,validAction,actionInfo,driveActionFrames,type DriveActionId} from './drive-actions';
 import {DriveDebugLab} from './drive-debug-lab';
@@ -18,23 +17,7 @@ export class DriveState {
   readonly lab=new DriveDebugLab();
   readonly tutorial=new DriveTutorial();
   readonly hoist=new DriveHoist();
-  readonly reception:DriveReception;
-  studentPose:JointAngles|undefined;
-  private studentWork:Keyframe[]=[];
-  private studentTime=0;
-  startStudentWork(frames:Keyframe[]):boolean{
-    if(!frames.length||this.experience!=='free'||!this.running||this.paused||this.mode!=='stand'||this.body!=='upright'||this.gesture||this.needsNeutral||this.hoistContext||this.stageTransport.carrying||this.speed>=.045||Math.abs(this.angular)>=.12)return false;
-    this.studentWork=frames;this.studentTime=0;this.studentPose=sampleKeyframes(frames,0);return true;
-  }
-  stopStudentWork():void{this.studentWork=[];this.studentPose=undefined;}
-  private updateStudentWork(delta:number):void{
-    if(!this.studentPose)return;
-    if(this.mode!=='stand'||this.body!=='upright'||this.gesture||this.hoistContext){this.stopStudentWork();return;}
-    if(this.paused)return;
-    this.studentTime+=Math.min(delta,.05);
-    if(this.studentTime>keyframeDuration(this.studentWork)+.3){this.stopStudentWork();return;}
-    this.studentPose=sampleKeyframes(this.studentWork,this.studentTime);
-  }
+  readonly reception=new DriveReception();
   readonly course=new DriveCourse();
   readonly show=new DriveShow();
   readonly stageTransport=new DriveStageTransport();
@@ -77,7 +60,7 @@ export class DriveState {
   get stage():DriveStage{return this.tutorial.step;}
   gesture:DriveGesture|null=null;
   running=false;paused=false;contact='';message='准备好了吗？接过手柄，成为 G1 的驾驶员。';
-  score=0;stars=0;arriveHold=0;touches=0;private contactBefore=false;
+  score=0;stars=0;arriveHold=0;private touches=0;private contactBefore=false;
   mode:DriveMode='locomotion';selectedAction:DriveActionId='wave';needsNeutral=false;
   speedMode:DriveSpeed='slow';stepping=false;
   body:'upright'|'falling'|'fallen'|'recovering'='upright';bodyProgress=0;fallDuration=1.2;fallDirection=0;falls=0;
@@ -88,21 +71,15 @@ export class DriveState {
   private readonly hoistObstacles:readonly DriveObstacle[];
   private readonly receptionObstacles:readonly DriveObstacle[];
   private get activeObstacles():readonly DriveObstacle[]{
-    let obstacles=this.hoistAvailable?this.hoistObstacles:this.obstacles;
-    if(this.experience==='reception'){
-      const r=this.reception;
-      const people=r.step==='report'||r.step==='complete'?[]:r.people;
-      if(r.crossing)people.push(r.crossing);
-      obstacles=[...this.receptionObstacles,...people.map(p=>({id:'游客',x:p.x-.18,z:p.z-.18,width:.36,depth:.36}))];
-    }
+    const obstacles=this.hoistAvailable?this.hoistObstacles:this.experience==='reception'?this.receptionObstacles:this.obstacles;
     return this.stageTransport.onstage?obstacles.filter(o=>o.id!=='舞台台阶'):obstacles;
   }
   experience:DriveExperience;
-  constructor(options:{obstacles?:readonly DriveObstacle[];experience?:DriveExperience;receptionRandom?:()=>number}={}){this.reception=new DriveReception(options.receptionRandom);this.obstacles=options.obstacles??DRIVE_CONFIG.obstacles;this.hoistObstacles=[...this.obstacles,...HOIST_CONFIG.posts];this.receptionObstacles=[...this.obstacles.filter(o=>o.id!=='游客位置'),RECEPTION_CONFIG.obstacle];this.experience=options.experience??'mission';}
+  constructor(options:{obstacles?:readonly DriveObstacle[];experience?:DriveExperience}={}){this.obstacles=options.obstacles??DRIVE_CONFIG.obstacles;this.hoistObstacles=[...this.obstacles,...HOIST_CONFIG.posts];this.receptionObstacles=[...this.obstacles,RECEPTION_CONFIG.obstacle];this.experience=options.experience??'mission';}
   setExperience(experience:DriveExperience):void{
     if(experience===this.experience)return;
     this.reset();this.experience=experience;
-    this.suspend(experience==='course'?'驾考场准备好了 · 按 A 开始，沿路标前往室外起点。':experience==='show'?'舞台挑战准备好了 · 按 A 开始，先到实验室挂接吊带。':experience==='reception'?'接待挑战准备好了 · 按 A 开始，先看游客需求和小地图。':experience==='mission'?'操作入门准备好了 · 按 A 开始，先驾驶到 A 点并停稳。':'自由体验 · 按 A 开始，先试试移动与 LB / RB 组合键。');
+    this.suspend(experience==='course'?'驾考场准备好了 · 按 A 开始，沿路标前往室外起点。':experience==='show'?'舞台挑战准备好了 · 按 A 开始，先到实验室挂接吊带。':experience==='reception'?'接待挑战准备好了 · 按 A 开始，先沿金色路标绕开展台。':experience==='mission'?'操作入门准备好了 · 按 A 开始，先驾驶到 A 点并停稳。':'自由体验 · 按 A 开始，先试试移动与 LB / RB 组合键。');
   }
   get target():{x:number;z:number;radius:number}{return this.hoistContext?HOIST_CONFIG:this.experience==='course'?this.course.target:this.experience==='show'?this.show.target:this.experience==='reception'?this.reception.target:this.experience==='mission'?this.tutorial.target:this.stageContext?(this.stageTransport.onstage?STAGE_CONFIG.exit:STAGE_CONFIG.pickup):DRIVE_CONFIG.welcome;}
   get targetDistance():number{return Math.hypot(this.x-this.target.x,this.z-this.target.z);}
@@ -114,7 +91,7 @@ export class DriveState {
     this.running=true;this.paused=false;
     if(passiveMode(this.mode)&&this.mode!=='debug'&&this.body==='upright'&&!this.hoist.supported)this.beginFall();
     if(this.hoistContext){this.message=this.hoist.supported?'吊带支撑有效 · 可切阻尼 / 零力矩，恢复站立后按 A 解挂。':'驶入 H 圈并停稳 · 按 A 确认挂接；只进入圈内没有保护。';return;}
-    this.message=this.mode==='locomotion'?(this.experience==='course'?'驾考开始 · 六柱绕行、窄道、直角弯、侧移与精准停靠；不比速度。':this.experience==='show'?'舞台挑战开始 · 先到实验室挂接、编排三段节目，再登台表演。':this.experience==='reception'?'接待挑战开始 · 观察游客需求，自选路线。':this.experience==='free'?'自由驾驶开始了 · 左杆移动，右杆转身；站稳后试试 RB + 彩色键。':'跟随下方入门提示操作；每完成一步，会自动点亮下一步。'):DRIVE_MODES.find(m=>m.id===this.mode)!.copy;
+    this.message=this.mode==='locomotion'?(this.experience==='course'?'驾考开始 · 六柱绕行、窄道、直角弯、侧移与精准停靠；不比速度。':this.experience==='show'?'舞台挑战开始 · 先到实验室挂接、编排三段节目，再登台表演。':this.experience==='reception'?'接待挑战开始 · 沿金色路标绕行，再停车、转向、站稳招呼。':this.experience==='free'?'自由驾驶开始了 · 左杆移动，右杆转身；站稳后试试 RB + 彩色键。':'跟随下方入门提示操作；每完成一步，会自动点亮下一步。'):DRIVE_MODES.find(m=>m.id===this.mode)!.copy;
   }
   suspend(message='已暂停 · 点击继续后再操控'):void {this.paused=true;this.stop();this.course.suspend();this.show.suspend('pause');this.message=message;}
   stop():void {this.vx=this.vz=this.angular=this.speed=0;}
@@ -169,10 +146,9 @@ export class DriveState {
   reset():void {
     this.stageTransport.reset();this.canceling=false;this.cancelSeconds=0;
     this.x=DRIVE_CONFIG.spawn.x;this.z=DRIVE_CONFIG.spawn.z;this.yaw=DRIVE_CONFIG.spawn.yaw;this.stop();
-    this.stopStudentWork();
     this.distance=this.seconds=this.arriveHold=this.score=this.stars=this.touches=0;this.tutorial.reset();this.reception.reset();this.course.reset();this.show.reset();this.gesture=null;this.contact='';this.running=false;this.paused=false;this.contactBefore=false;
     this.impactCount=this.impacts.length=0;
-    this.message=this.experience==='course'?'新的驾考准备好了 · 绕柱、穿窄道、过直角弯，侧移后正向停靠。':this.experience==='show'?'新的舞台挑战准备好了 · 挂接编排、沿路登台、完整表演。':this.experience==='reception'?'新的接待挑战准备好了 · 根据游客需求完成接待。':this.experience==='free'?'自由体验准备好了 · 先试试移动与 LB / RB 组合键。':'新的操作入门准备好了。';
+    this.message=this.experience==='course'?'新的驾考准备好了 · 绕柱、穿窄道、过直角弯，侧移后正向停靠。':this.experience==='show'?'新的舞台挑战准备好了 · 挂接编排、沿路登台、完整表演。':this.experience==='reception'?'新的接待挑战准备好了 · 通过路标，停稳后向游客打招呼。':this.experience==='free'?'自由体验准备好了 · 先试试移动与 LB / RB 组合键。':'新的操作入门准备好了。';
     this.mode='locomotion';this.selectedAction='wave';this.needsNeutral=false;
     this.lab.reset();this.hoist.reset();this.hoistConsole=false;this.debugTab='joints';this.stopPreview();
     this.body='upright';this.bodyProgress=0;this.falls=0;this.speedMode='slow';this.stepping=false;
@@ -190,10 +166,7 @@ export class DriveState {
     // Route the unmodified action after updating proximity and parking readiness.
     if(this.hoistContext&&this.mode!=='debug'&&command.wave&&!command.actionTrigger)command={...command,hoistAction:true,wave:false};
     if(this.stageContext&&(!this.stageTransport.onstage||this.mode==='stand')&&this.mode!=='debug'&&command.wave&&!command.actionTrigger)command={...command,stageAction:true,wave:false};
-    if(this.experience==='reception'&&['report','complete'].includes(this.reception.step))
-      command={...command,forward:0,strafe:0,turn:0,stepping:false,wave:false,invite:false,actionTrigger:undefined};
     this.updateState(delta,command);
-    this.updateStudentWork(delta);
     if(this.stageTransport.update(Math.min(.1,delta),this)){
       this.stop();this.needsNeutral=true;
       this.message=this.stageTransport.onstage?'已搬上舞台 · 当前仍锁定站立，切行走或动作表演后接管。':'已搬下舞台 · 松开摇杆，再切回行走。';
@@ -329,7 +302,7 @@ export class DriveState {
     this.gesture=null;
     this.updateScore();
     if(this.stage==='complete')this.message='操作入门完成！你已经学会移动、切换模式、起身和表演。';
-    if(this.experience==='reception'&&this.reception.step==='complete')this.message='接待成功！已完成三位游客的接待。';
+    if(this.experience==='reception'&&this.reception.step==='complete')this.message='接待成功！你让 G1 绕开展台、停稳转向，并向游客打了招呼。';
     if(this.experience==='show'&&this.show.step==='complete')this.message='演出成功！三段节目全部完成，观众向你鼓掌。';
   }
   private finishCancellation():void{

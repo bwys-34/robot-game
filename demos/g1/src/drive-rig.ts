@@ -9,7 +9,7 @@ import {DriveActionSoundClock,type DriveActionSoundEvent} from './drive-action-a
 import type {DriveDebugLab} from './drive-debug-lab';
 import type {DriveHoist} from './drive-hoist';
 interface RigJoint {node:THREE.Object3D;base:THREE.Quaternion;axis:THREE.Vector3;min:number;max:number;angle:number;}
-interface RigDrive {studentPose?:Record<string,number>;x:number;z:number;yaw:number;vx:number;vz:number;speed:number;angular:number;gesture:DriveGesture|null;paused:boolean;mode?:DriveMode;body?:'upright'|'falling'|'fallen'|'recovering';bodyProgress?:number;fallDirection?:number;stepping?:boolean;lab?:DriveDebugLab;hoist?:DriveHoist;debugPreview?:DriveGesture|null;previewRevision?:number;supportHeight?:number;canceling?:boolean;stageTransport?:{carrying:boolean};}
+interface RigDrive {x:number;z:number;yaw:number;vx:number;vz:number;speed:number;angular:number;gesture:DriveGesture|null;paused:boolean;mode?:DriveMode;body?:'upright'|'falling'|'fallen'|'recovering';bodyProgress?:number;fallDirection?:number;stepping?:boolean;lab?:DriveDebugLab;hoist?:DriveHoist;debugPreview?:DriveGesture|null;previewRevision?:number;supportHeight?:number;canceling?:boolean;stageTransport?:{carrying:boolean};}
 interface Foot {
   side:'left'|'right';ankle:THREE.Object3D;link:THREE.Object3D;corners:THREE.Vector3[];rest:THREE.Vector3;
   target:THREE.Vector3;from:THREE.Vector3;to:THREE.Vector3;elapsed:number;duration:number;swing:boolean;yaw:number;fromYaw:number;toYaw:number;
@@ -187,9 +187,6 @@ export class DriveRig {
         this.set(name,THREE.MathUtils.lerp(joint.angle,target,1-Math.exp(-dt/(damping?.45:GAIT.armResponse))));
       }
     }
-    this.group.updateMatrixWorld(true);
-    // Apply the same degree samples used by the workshop before correcting floor height.
-    if(state.studentPose)for(const [name,angle] of Object.entries(state.studentPose))this.set(name,angle);
     this.group.updateMatrixWorld(true);
     // Foot boxes are cached once. Lift the visual root by any small residual IK
     // penetration; a swing foot can never pull the floor through the other foot.

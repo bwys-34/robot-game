@@ -5,7 +5,6 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { createKneeDemo } from './knee-demo.ts';
 import { RenderBudget } from './render-budget.ts';
 import { OrbitGestureGuard } from './orbit-gesture-guard.ts';
-import { createGamepadTest } from './gamepad-test.ts';
 
 const $ = id => document.getElementById(id);
 const viewer = $('viewer');
@@ -14,9 +13,7 @@ const presets = [...document.querySelectorAll('[data-view]')];
 const controlsButtons = [...document.querySelectorAll('button:disabled')];
 let renderer, controls, camera, scene, transition, model, radius = 1, previousTime = 0;
 let automatic = false;
-let manualView=false;
 let kneeDemo;
-let gamepadTest;
 let fullscreenWasEntered=false;
 const renderBudget=new RenderBudget();
 let needsRender=true;
@@ -43,7 +40,7 @@ function resize() {
   needsRender=true;
 }
 
-function setView(view, immediate = false, training = false) {
+function setView(view, immediate = false, training = false, performing = false) {
   setAutomatic(false);
   // Clear the drag's remaining inertia before a precise preset transition.
   controls.enableDamping = false;
@@ -51,9 +48,10 @@ function setView(view, immediate = false, training = false) {
   controls.enableDamping = true;
   presets.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.view === view)));
   const angles = {front:Math.PI / 2, side:Math.PI, back:-Math.PI / 2, overview:Math.PI / 4};
-  const distance = radius * Math.max(1, .75 / camera.aspect) * (training ? 1.1 : 1);
+  const distance = radius * Math.max(1, .75 / camera.aspect) * (training || performing ? 1.1 : 1);
   const target = overviewTarget.clone();
   if(training)target.y+=.06;
+  if(performing)target.y-=.06;
   const destination = new THREE.Vector3(Math.sin(angles[view]) * distance, distance * .14, Math.cos(angles[view]) * distance).add(target);
   if (immediate || reducedMotion.matches) {
     camera.position.copy(destination);
@@ -61,13 +59,22 @@ function setView(view, immediate = false, training = false) {
     transition = null;
     controls.update();
   } else transition = {from:camera.position.clone(), to:destination, fromTarget:controls.target.clone(),toTarget:target,start:performance.now()};
-  $('view-name').textContent = training?'训练全身视角':{front:'正面视角',side:'侧面视角',back:'背面视角',overview:'斜前视角'}[view];
+  $('view-name').textContent = performing?'表演全身视角':training?'训练全身视角':{front:'正面视角',side:'侧面视角',back:'背面视角',overview:'斜前视角'}[view];
 }
 
-function focusPart(_position,jointName) {
-  if(manualView||$('student-auto-view').getAttribute('aria-pressed')!=='true')return;
-  if(/_(yaw)_joint$/.test(jointName))setView('overview');
-  else setView(/_roll_joint$/.test(jointName)?'front':'side');
+function focusPart(position,jointName) {
+  setAutomatic(false);clearPreset();
+  controls.enableDamping=false;controls.update();controls.enableDamping=true;
+  const leg=/hip|knee|ankle/.test(jointName),right=jointName.startsWith('right_');
+  const target=position.clone();
+  // Keep the foot, pelvis and balance markers in context while favoring the selected side.
+  target.y=leg ? .68 : THREE.MathUtils.clamp(target.y, .6, 1.05);
+  const distance=radius*Math.max(leg ? .98 : .8,.64/camera.aspect);
+  const direction=leg?new THREE.Vector3(.45,.12,right?.9:-.9):new THREE.Vector3(.9,.12,right?.55:-.55);
+  const destination=target.clone().add(direction.normalize().multiplyScalar(distance));
+  if(reducedMotion.matches){controls.target.copy(target);camera.position.copy(destination);controls.update();}
+  else transition={from:camera.position.clone(),to:destination,fromTarget:controls.target.clone(),toTarget:target,start:performance.now(),duration:400};
+  $('view-name').textContent='关节观察视角';
 }
 
 function fail(error) {
@@ -98,7 +105,7 @@ async function start() {
     controls.rotateSpeed = .6;
     controls.zoomSpeed = .7;
     controls.addEventListener('change',()=>{needsRender=true;});
-    controls.addEventListener('start', () => { manualView=true; setAutomatic(false); clearPreset(); $('view-name').textContent = '自由视角'; });
+    controls.addEventListener('start', () => { setAutomatic(false); clearPreset(); $('view-name').textContent = '自由视角'; });
     new OrbitGestureGuard(renderer.domElement,controls);
     const environment = new RoomEnvironment();
     const pmrem = new THREE.PMREMGenerator(renderer);
@@ -144,7 +151,7 @@ async function start() {
       return response.json();
     });
     let savedOrbitEnabled=true;
-    kneeDemo = createKneeDemo({model,camera,scene,viewer,canvas:renderer.domElement,records:modelInfo.links,onSelect:focusPart,onChain:()=>setView('side'),onTraining:()=>setView('overview',false,true),
+    kneeDemo = createKneeDemo({model,camera,scene,viewer,canvas:renderer.domElement,records:modelInfo.links,onSelect:focusPart,onChain:()=>setView('side'),onTraining:()=>setView('overview',false,true),onPerformance:()=>setView('front',false,false,true),
       onGestureCapture:active=>{
         if(active){
           setAutomatic(false);clearPreset();
@@ -153,17 +160,6 @@ async function start() {
         }else controls.enabled=savedOrbitEnabled;
       },
     });
-    if(new URLSearchParams(location.search).get('gamepad')==='1'){
-      gamepadTest=createGamepadTest({demo:kneeDemo.gamepad,front:()=>setView('front'),orbit:radians=>{
-        setAutomatic(false);clearPreset();
-        const offset=camera.position.clone().sub(controls.target);
-        offset.applyAxisAngle(new THREE.Vector3(0,1,0),radians);
-        camera.position.copy(controls.target).add(offset);needsRender=true;
-        $('view-name').textContent='手柄自由视角';
-      }});
-    }
-    const initialMode=new URLSearchParams(location.search).get('mode')==='challenge'?'challenge':'observe';
-    if(!gamepadTest)$('mode-'+initialMode).click();
     $('loading').hidden = true;
     document.body.dataset.ready = 'true';
     requestAnimationFrame(frame);
@@ -179,9 +175,7 @@ function frame(time) {
   // visible time so half a second of imbalance stays half a second at low FPS.
   const delta = previousTime ? Math.max(0,(time - previousTime) / 1000) : 0;
   previousTime = time;
-  const gamepadCameraMoving=gamepadTest?.update(delta,time)??false;
   let cameraMoving=Boolean(transition)||automatic;
-  cameraMoving=cameraMoving||gamepadCameraMoving;
   if (transition) {
     const fraction = Math.min(Math.max(time - transition.start, 0) / (transition.duration??650), 1);
     const eased = fraction * fraction * (3 - 2 * fraction);
@@ -210,9 +204,8 @@ function frame(time) {
   if(needsRender||cameraMoving||modelMoving){renderer.render(scene,camera);needsRender=false;}
 }
 
-presets.forEach(button => button.addEventListener('click', () => {manualView=true;setView(button.dataset.view);}));
-$('student-auto-view').addEventListener('click',()=>{const button=$('student-auto-view');const enable=button.getAttribute('aria-pressed')!=='true';button.setAttribute('aria-pressed',String(enable));manualView=!enable;});
-$('auto-rotate').addEventListener('click', () => { manualView=true; clearPreset(); setAutomatic(!automatic); $('view-name').textContent = automatic ? '环绕观察' : '自由视角'; });
+presets.forEach(button => button.addEventListener('click', () => setView(button.dataset.view)));
+$('auto-rotate').addEventListener('click', () => { clearPreset(); setAutomatic(!automatic); $('view-name').textContent = automatic ? '环绕观察' : '自由视角'; });
 $('reset').addEventListener('click', () => setView('overview'));
 function zoom(factor) {
   clearPreset();

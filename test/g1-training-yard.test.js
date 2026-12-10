@@ -37,10 +37,14 @@ test('teleporting or moving during pause cannot earn stage backward positioning 
   tick(t,s,2);assert.equal(t.step,'position');
  }
 });
-test('the reception guide destination uses the actual lab doorway',()=>{
+test('reception includes the courtyard column route before returning through the gallery exit',()=>{
  const {RECEPTION_CONFIG:c}=require('../demos/g1/src/drive-reception.ts');
- const {DRIVE_SPACES:{door}}=require('../demos/g1/src/drive-config.ts');
- assert(c.destination.x>door.x&&c.destination.z>door.minZ&&c.destination.z<door.maxZ);
+ assert(c.route.length>4);assert(c.route.some(p=>p.z>6));assert(c.route.at(-1).z<0);
+});
+test('reception parking still plays its success cue after the longer route',()=>{
+ const {DriveSoundTracker}=require('../demos/g1/src/drive-audio.ts'),{RECEPTION_CONFIG:c}=require('../demos/g1/src/drive-reception.ts');
+ const a=new DriveSoundTracker(),s={running:true,paused:false,experience:'reception',mode:'locomotion',speedMode:'slow',body:'upright',stage:'walk',gesture:null,contact:'',reception:{step:'route',routeIndex:c.route.length-1}};
+ a.update(s,[]);s.reception.step='park';assert(a.update(s,[]).some(e=>e.cue==='success'));
 });
 
 test('stage approach tolerates discrete keyboard movement and coasting around the guide pillars',()=>{

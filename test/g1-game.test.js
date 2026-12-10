@@ -56,8 +56,7 @@ test('observation allows chain previews without discovery and preserves challeng
   state.finishChain();assert.equal(state.phase,'scan','An observation is not a completed game task');
   state.setExperience('challenge');
   assert.deepEqual([...state.discovered],['left_knee_joint']);
-  assert.equal(state.beginChain(),true,'Challenge permits an immediate preview');
-  state.finishChain();
+  assert.equal(state.beginChain(),false,'Challenge still needs all discoveries');
   assert.equal(state.update(.51,true,'manual'),true);
 });
 
@@ -83,17 +82,16 @@ test('discovery accepts configured joints once and unlocks on the final discover
 test('empty discovery tasks never unlock and duplicate configuration needs one discovery', () => {
   const empty = game([]);
   assert.equal(empty.unlocked, false);
-  assert.equal(empty.beginChain(), true);
+  assert.equal(empty.beginChain(), false);
   const duplicated = game(['left_knee_joint', 'left_knee_joint']);
   assert.deepEqual(duplicated.discover('left_knee_joint'), { added: true, unlockedNow: true });
   assert.equal(duplicated.discovered.size, 1);
 });
 
-test('chain playback is immediate and cannot start while fallen', () => {
+test('chain playback requires discovery and cannot start while fallen', () => {
   const state = game();
-  assert.equal(state.beginChain(), true);
-  assert.equal(state.mode, 'chain');
-  state.finishChain();
+  assert.equal(state.beginChain(), false);
+  assert.equal(state.mode, 'isolated');
   unlock(state);
   assert.equal(state.update(.6, true), true);
   assert.equal(state.beginChain(), false);

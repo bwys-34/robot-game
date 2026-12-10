@@ -45,7 +45,7 @@ export class TrainingPanel {
         card.append(badge,title,detail);card.addEventListener('click',()=>this.select(task.id));this.$('training-task-cards').append(card);
       }
     }
-    listen('leave-training','click',()=>this.leave());
+    listen('enter-training','click',()=>this.enter());listen('leave-training','click',()=>this.leave());
     listen('training-task','change',()=>this.select((this.$('training-task') as HTMLSelectElement).value));
     listen('training-start','click',()=>{
       if(this.state.status==='review'){this.state.resume();this.options.onChanged();this.render();}else this.start();
@@ -158,6 +158,7 @@ export class TrainingPanel {
   private renderRecords():void{
     this.$('training-total').textContent=`已掌握 ${this.state.completedCount} / ${MOTION_CHALLENGES.length}`;
     this.$('training-records').textContent=`本机累计 ${this.state.totalScore} / ${MOTION_CHALLENGES.length*100} 分 · 每关只计最高分`;
+    this.$('training-entry-progress').textContent=`${MOTION_CHALLENGES.length} 个动作 · 已掌握 ${this.state.completedCount}`;
   }
   private render():void{
     const status=this.state.status,review=status==='review'||status==='complete',score=this.state.resultScore;
