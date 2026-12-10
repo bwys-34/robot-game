@@ -1,72 +1,113 @@
-const {chromium}=require('C:/Users/13229/.codex/skills/browser-qa/node_modules/playwright-core');
-const assert=require('node:assert/strict'),fs=require('node:fs');
-const root='http://127.0.0.1:8765/demos/g1/drive/?v=2026-11-17-training-yard';
-const sizes=[[1080,1800],[1080,1920],[720,1280],[1528,698],[1280,720],[1440,1000]];
-async function navigate(p,until,source){return p.evaluate(async({until,source})=>{
- const viewer=document.querySelector('#drive-viewer'),active=new Set();let oldYaw=null,oldTime=0;const start=performance.now();
- const command=(forward,turn)=>{
-  if(source==='manual'){
-   const next=[...(forward?['w']:[]),...(turn>.1?['q']:turn<-.1?['e']:[])];
-   for(const key of ['w','q','e'])if(next.includes(key)!==active.has(key)){viewer.dispatchEvent(new KeyboardEvent(next.includes(key)?'keydown':'keyup',{key,bubbles:true}));if(next.includes(key))active.add(key);else active.delete(key);}
-  }else{pad.axes[1]=-forward;if(source==='android')pad.buttons[6]={pressed:true,value:(1-turn)/2};else pad.axes[2]=-turn;}
- };
- try{while(document.body.dataset.receptionStep!==until){
-  if(document.body.dataset.body!=='upright')throw Error('Unplanned fall: '+document.querySelector('#drive-message').textContent);
-  if(performance.now()-start>300000)throw Error('Timeout '+document.querySelector('#reception-live').textContent);
-  const robot=document.querySelector('#map-robot'),target=document.querySelector('#map-target'),x=+robot.dataset.x,z=+robot.dataset.z,yaw=+robot.dataset.yaw;
-  const tx=+target.dataset.x,tz=+target.dataset.z,r=+target.dataset.radius;
-  const error=Math.atan2(Math.sin(Math.atan2(tx-x,tz-z)-yaw),Math.cos(Math.atan2(tx-x,tz-z)-yaw));
-  const now=performance.now(),omega=oldYaw===null?0:Math.atan2(Math.sin(yaw-oldYaw),Math.cos(yaw-oldYaw))/Math.max(.03,(now-oldTime)/1000);
-  const turn=Math.abs(error)>.045?Math.max(-.55,Math.min(.55,error*1.8-omega*.22)):0;
-  const forward=document.body.dataset.receptionStep!=='face'&&Math.hypot(tx-x,tz-z)>r*.4&&Math.abs(error)<.16?(source==='manual'?1:.9):0;
-  command(forward,turn);oldYaw=yaw;oldTime=now;await new Promise(resolve=>setTimeout(resolve,55));
- }}finally{command(0,0);}
- return {step:document.body.dataset.receptionStep,seconds:(performance.now()-start)/1000};
-},{until,source});}
+const {chromium}=require(process.env.PLAYWRIGHT_CORE_PATH||'C:/Users/13229/.codex/skills/browser-qa/node_modules/playwright-core');
+const {spawn}=require('node:child_process');
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const fs=require('node:fs');
+const out=process.env.QA_SCREENSHOT_DIR||path.resolve('work/g1-student-qa');
+fs.mkdirSync(out,{recursive:true});
+const port=process.env.G1_QA_PORT||'8794';
+const liveSite=process.env.G1_SITE_URL?.replace(/\/$/,'');
+const base=liveSite||'http://127.0.0.1:'+port;
+const server=liveSite?null:spawn(process.execPath,['tools/serve.cjs'],{env:{...process.env,PORT:port},stdio:['ignore','pipe','inherit']});
+const ready=server?new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);}):Promise.resolve();
 (async()=>{
- const browser=await chromium.launch({executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true});
- const errors=[],report=[];fs.mkdirSync('work/g1-reception',{recursive:true});
- async function layouts(p,stage){
-  for(const [width,height]of sizes){
-   await p.setViewportSize({width,height});await p.waitForTimeout(170);
-   const metrics=await p.evaluate(()=>{
-    const ns=[...document.querySelectorAll('#reception-panel,#reception-panel button,#reception-panel p,#reception-panel h2,.experience-switch,.experience-switch button,.controller-card,.mode-info,.stage-top')].filter(n=>n.getClientRects().length);
-    return {root:document.documentElement.scrollHeight-innerHeight,viewer:document.querySelector('#drive-viewer').clientHeight,clipped:ns.filter(n=>{const r=n.getBoundingClientRect();return r.top<0||r.left<0||r.right>innerWidth+1||r.bottom>innerHeight+1}).map(n=>n.id||n.className),overflow:ns.filter(n=>n.scrollHeight>n.clientHeight+2||n.scrollWidth>n.clientWidth+2).map(n=>({id:n.id||n.className,h:n.clientHeight,sh:n.scrollHeight,w:n.clientWidth,sw:n.scrollWidth}))};
-   });report.push({stage,width,height,...metrics});
-   await p.screenshot({path:`work/g1-reception/${stage}-${width}x${height}.png`});
-   assert(metrics.root<=2&&metrics.viewer>=230&&!metrics.clipped.length&&!metrics.overflow.length,JSON.stringify(report.at(-1)));
-  }await p.setViewportSize({width:1080,height:1800});
+ await ready;
+ const browser=await chromium.launch({executablePath:process.env.BROWSER_PATH||'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ const page=await browser.newPage({viewport:{width:1080,height:1920},deviceScaleFactor:1});
+ const errors=[];
+ page.on('pageerror',error=>errors.push(error.message));page.on('response',res=>{if(res.status()>=400&&!res.url().endsWith('/favicon.ico'))errors.push(res.status()+' '+res.url());});
+ const shot=name=>page.screenshot({path:path.join(out,name+'.png')});
+ async function openWithDelayedLayout(url){
+  const layoutAssets=/\/(?:kiosk-b\.js|layout-b-shared\.css)\?/;
+  let release;
+  const firstPaint=new Promise(resolve=>{release=resolve;});
+  await page.route(layoutAssets,async route=>{await firstPaint;await route.continue();});
+  try{
+   await page.goto(url,{waitUntil:'commit'});
+   await page.locator('#g1-layout-status').waitFor({state:'visible'});
+   await page.locator('main').waitFor({state:'attached'});
+   assert.equal(await page.locator('body>header,body>main').evaluateAll(nodes=>
+    nodes.some(node=>node.getClientRects().length&&getComputedStyle(node).visibility==='visible'&&getComputedStyle(node).opacity!=='0')
+   ),false,'布局样式和脚本到达前应隐藏旧排版');
+  }finally{release();}
+  await page.waitForSelector('body[data-g1-layout=ready] .kb-dock');
+  await page.unroute(layoutAssets);
  }
  try{
-  for(const source of (process.env.RECEPTION_SOURCE?[process.env.RECEPTION_SOURCE]:['manual','desktop','android'])){
-   const context=await browser.newContext({viewport:{width:1080,height:1800},hasTouch:true}),p=await context.newPage();p.on('pageerror',e=>errors.push(e.message));
-   if(source!=='manual')await p.addInitScript(android=>{window.pad={id:android?'Xbox Wireless Controller':'Desktop standard',index:0,mapping:'standard',connected:true,axes:[0,0,0,0],buttons:Array.from({length:android?16:17},(_,i)=>({pressed:false,value:android&&(i===6||i===7)?.5:0}))};Object.defineProperty(navigator,'getGamepads',{value:()=>[pad]});},source==='android');
-   await p.goto(root);await p.locator('body[data-ready=true]').waitFor({timeout:30000});await p.locator('[data-experience=reception]').click();
-   if(source==='manual')await p.locator('#source-manual').click();if(source==='android')await p.locator('#pad-layout').selectOption('exhibition-android');
-   await p.locator('#drive-start').click();await p.waitForFunction(()=>document.body.dataset.input==='ready');
-   if(source==='manual'){await p.locator('#reception-hint').click();await p.waitForTimeout(150);await layouts(p,'route-hint');}
-   console.log(source,await navigate(p,'park',source));if(source==='manual')await layouts(p,'park');
-   console.log(source,await navigate(p,'face',source));if(source==='manual')await layouts(p,'face');
-   console.log(source,await navigate(p,'greet',source));
-   await p.locator('#reception-primary').click();await p.waitForFunction(()=>document.body.dataset.mode==='stand');await p.waitForTimeout(350);
-   if(source==='manual')await layouts(p,'greet');
-   if(source==='manual')await p.keyboard.press('1');else{await p.evaluate(()=>pad.buttons[0]={pressed:true,value:1});await p.waitForTimeout(130);await p.evaluate(()=>pad.buttons[0]={pressed:false,value:0});}
-   await p.waitForFunction(()=>document.body.dataset.motion==='wave');assert.equal(await p.locator('body').getAttribute('data-reception-step'),'greet');
-   await p.waitForFunction(()=>document.body.dataset.receptionStep==='complete',{},{timeout:20000});
-   assert(await p.locator('#reception-scorecard').isVisible());assert(+await p.locator('#reception-score').textContent()>=85);
-   if(source==='manual'){
-    await layouts(p,'complete');
-    // A real held screen control collides, then the contextual task button recovers.
-    await p.locator('#drive-reset').click();assert.equal(await p.locator('body').getAttribute('data-reception-step'),'route');await p.locator('#drive-start').click();
-    const forward=p.getByRole('button',{name:'接待挑战前进',exact:true}),b=await forward.boundingBox();await p.mouse.move(b.x+b.width/2,b.y+b.height/2);await p.mouse.down();
-    await p.waitForFunction(()=>document.body.dataset.body==='fallen');await p.mouse.up();await p.waitForTimeout(150);
-    assert.match(await p.locator('#reception-primary').textContent(),/起身/);await p.locator('#reception-primary').click();await p.waitForFunction(()=>document.body.dataset.body==='upright');await p.waitForTimeout(150);
-    assert.match(await p.locator('#reception-primary').textContent(),/恢复行走/);await p.locator('#reception-primary').click();await p.waitForFunction(()=>document.body.dataset.mode==='locomotion');
-    assert.equal(await p.locator('body').getAttribute('data-reception-step'),'route');
-   }else await p.screenshot({path:`work/g1-reception/${source}-complete.png`});
-   await p.locator('[data-experience=free]').click();assert.equal(await p.locator('#reception-panel').isVisible(),false);assert.equal(await p.locator('#hoist-toggle').isVisible(),true);
-   await context.close();console.log('PASS complete reception with',source);
+  await openWithDelayedLayout(base+'/demos/g1/');await page.waitForSelector('body[data-kb-panel=observe]');
+  await page.locator('[data-family="膝"]').click();assert.match(await page.locator('#view-name').textContent(),/侧面/);
+  await page.locator('#student-chain [data-joint=left_hip_pitch_joint]').click();assert.match(await page.locator('#active-part-label').textContent(),/髋/);
+  await page.locator('#student-chain-play').click();await page.waitForSelector('#viewer[data-mode=chain]');
+  await shot('model');
+  await page.locator('#student-frames-entry').click();
+  await page.locator('[data-workbench=frames]:not([hidden])').waitFor();
+  assert.equal(await page.locator('#discovery-game,#performance-game,.student-nav').count(),0);
+  await page.locator('#student-tabs [data-tab=tasks]').click();
+  await page.locator('#student-workbench').waitFor();
+  assert.equal(await page.locator('#student-target').getAttribute('aria-pressed'),'true');
+  await page.locator('#student-task').selectOption('3');
+  await page.locator('#student-deviations button').first().click();
+  assert.match(await page.locator('#active-part-label').textContent(),/膝/);
+  await shot('workbench');
+  await page.locator('#student-tabs [data-tab=blocks]').click();
+  await page.locator('#student-blocks button').filter({hasText:'双手递物'}).click();
+  await page.waitForTimeout(800);
+  await page.locator('#student-tabs [data-tab=frames]').click();
+  await page.locator('#student-record').click();
+  await page.locator('#student-reset').click();
+  await page.locator('#student-record').click();
+  await page.locator('#student-record').click();
+  await page.locator('#student-check').click();
+  await page.waitForFunction(()=>document.querySelector('#student-check').textContent==='播放检查');
+  await page.locator('#student-save').click();
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('g1-student-motion-v1')||'[]'));
+  assert.equal(saved.length,3,await page.locator('#student-frame-result').textContent());
+  await shot('timeline');
+  await page.locator('#student-frames button[aria-label="移除第 1 帧"]').click();
+  await page.locator('#student-frames button[aria-label="移除第 1 帧"]').click();
+  await page.locator('#student-frames button[aria-label="移除第 1 帧"]').click();
+  await page.locator('#student-example').click();
+  assert((await page.locator('#student-frames [data-unsafe=true]').count())>0);
+  assert.match(await page.locator('#student-frame-result').textContent(),/质心越界/);
+  await shot('unstable-transition');
+  await openWithDelayedLayout(base+'/demos/g1/drive/');await page.waitForSelector('body[data-ready=true]');
+  await page.waitForSelector('body[data-kb-source=manual]');
+  const [touchGrid,workButton]=await Promise.all([page.locator('.kb-touch-grid').boundingBox(),page.locator('#student-drive-play').boundingBox()]);
+  assert(touchGrid.y+touchGrid.height<=workButton.y,JSON.stringify({touchGrid,workButton}));
+  await page.locator('#drive-start').click();
+  await page.locator('[data-drive-mode=stand]').click();
+  await page.locator('#student-drive-play').click();
+  assert.match(await page.locator('#student-drive-play').textContent(),/停止/);
+  await page.locator('#kb-courses').click();
+  await page.locator('button[data-experience=reception]').click();
+  await page.waitForSelector('#reception-panel:not([hidden])');
+  await page.locator('#drive-start').click();
+  await page.waitForTimeout(350);
+  assert.equal(await page.locator('#reception-directions button').count(),6);
+  const bar=await page.locator('#reception-directions').boundingBox(),dock=await page.locator('.kb-dock').boundingBox();
+  assert(bar.y+bar.height<=dock.y,JSON.stringify({bar,dock}));
+  const distance=await page.locator('#map-robot').getAttribute('data-z');
+  await page.locator('#reception-directions [data-hold=forward]').hover();
+  await page.mouse.down();await page.waitForTimeout(400);await page.mouse.up();
+  assert.notEqual(await page.locator('#map-robot').getAttribute('data-z'),distance);
+  const map=await page.locator('.stage .map-card').boundingBox(),full=await page.locator('#fullscreen').boundingBox();
+  assert(map.y>=full.y+full.height,JSON.stringify({map,full}));
+  await shot('reception');
+  for(const viewport of [{width:1920,height:1080},{width:1920,height:1020},{width:1080,height:1920},{width:1080,height:1800},{width:1440,height:900},{width:390,height:844}]){
+    await page.setViewportSize(viewport);await page.goto(base+'/demos/g1/?mode=challenge');
+    await page.waitForSelector('body.kb-model[data-ready=true] .kb-dock');
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight+1));
+    assert(await page.locator('.kb-dock [aria-current=step]').isVisible());
+    const [viewer,nav]=await Promise.all([page.locator('#viewer').boundingBox(),page.locator('.kb-dock').boundingBox()]);
+    assert(viewer.y+viewer.height<=nav.y,JSON.stringify({viewer,nav}));
+    await shot('workbench-'+viewport.width+'x'+viewport.height);
+    await page.goto(base+'/demos/g1/drive/?experience=reception');
+    await page.waitForSelector('body.kb-drive[data-ready=true] .kb-dock');
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight+1));
+    assert(await page.locator('.stage .map-card').isVisible());
+    await shot('drive-'+viewport.width+'x'+viewport.height);
   }
-  assert.deepEqual(errors,[]);fs.writeFileSync('work/g1-reception/browser-report.json',JSON.stringify({report,errors,hardware:'Development Edge; physical Android pending'},null,2));
- }finally{await browser.close();}
-})().catch(e=>{console.error(e);process.exitCode=1;});
+  assert.deepEqual(errors,[]);console.log('Edge passed: model selection, chain, workbench, keyframe playback and save, drive import, reception touch and viewport checks.');
+ }catch(error){await shot('failure');throw error;}
+ finally{await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>server?.kill());

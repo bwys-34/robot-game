@@ -2,12 +2,11 @@ import type {DriveState} from './drive-state';
 import type {DriveFootfall} from './drive-rig';
 import type {DriveActionSoundEvent} from './drive-action-audio';
 import {TUTORIAL_STEPS} from './drive-tutorial';
-import {RECEPTION_CONFIG} from './drive-reception';
 
 export type DriveSoundCue='footstep'|'ready'|'pause'|'mode'|'speed'|'action'|'success'|'warning';
-export interface DriveFeedbackSoundEvent {cue:DriveSoundCue;side?:'left'|'right';strength?:number;}
+export interface DriveFeedbackSoundEvent {cue:DriveSoundCue;side?:'left'|'right';strength?:number;mode?:DriveState['mode'];}
 export type DriveSoundEvent=DriveFeedbackSoundEvent|DriveActionSoundEvent;
-type SoundState=Pick<DriveState,'running'|'paused'|'mode'|'speedMode'|'body'|'stage'|'experience'|'gesture'|'contact'>&{canceling?:boolean;reception?:Pick<DriveState['reception'],'step'|'routeIndex'>};
+type SoundState=Pick<DriveState,'running'|'paused'|'mode'|'speedMode'|'body'|'stage'|'experience'|'gesture'|'contact'>&{canceling?:boolean;reception?:Pick<DriveState['reception'],'step'|'index'>};
 const stages:readonly string[]=TUTORIAL_STEPS;
 
 /** Observe state edges even while muted; old events are never replayed on unmute. */
@@ -18,7 +17,7 @@ export class DriveSoundTracker {
   update(state:SoundState,landings:readonly DriveFootfall[]):readonly DriveFeedbackSoundEvent[]{
     this.events.length=0;
     const before=this.previous,active=state.running&&!state.paused;
-    const progress=state.experience==='reception'&&state.reception?(state.reception.step==='route'?state.reception.routeIndex:RECEPTION_CONFIG.route.length+['park','face','greet','complete'].indexOf(state.reception.step)):0;
+    const progress=state.experience==='reception'&&state.reception?(state.reception.index*5+['approach','respond','guide','report','complete'].indexOf(state.reception.step)):0;
     if(before){
       let cue:DriveSoundCue|undefined;
       if(active&&state.body==='falling'&&before.body!=='falling')cue='warning';
@@ -102,7 +101,8 @@ export class DriveSoundBank {
       this.envelope(source,filter,now,.065,.045*Math.min(1,event.strength??.5),[filter]);return;
     }
     if(event.cue==='warning'){if(now-this.lastWarning<1.5)return;this.lastWarning=now;}
-    const notes=event.cue==='ready'||event.cue==='success'?[587,784]:event.cue==='warning'?[523]:[659];
+    const modeNotes:Record<DriveState['mode'],readonly number[]>={locomotion:[523,784],stand:[659,659],damp:[587,440],zero:[523,330],performance:[523,659,784],debug:[784,523,784]};
+    const notes=event.cue==='mode'&&event.mode?modeNotes[event.mode]:event.cue==='ready'||event.cue==='success'?[587,784]:event.cue==='warning'?[523]:[659];
     notes.forEach((note,i)=>this.tone(note,now+i*.14,.18,event.cue==='success'?.16:.14));
   }
   private playAction(event:DriveActionSoundEvent):void{
@@ -159,6 +159,7 @@ export class DriveSoundBank {
 }
 
 export type DriveAudioStatus='off'|'on'|'pending'|'resume'|'unavailable';
+export interface DriveAudioSettings {volume:number;ui:boolean;footsteps:boolean;modes:boolean;warnings:boolean;actions:boolean;}
 /** Browser permission/lifecycle stays outside gameplay and does not gate driving. */
 export class DriveAudio {
   private context:AudioContext|undefined;
@@ -173,7 +174,22 @@ export class DriveAudio {
   private wasActive=false;
   private previousGesture:SoundState['gesture']=null;
   private previousMode:SoundState['mode']|undefined;
+  private preferences:DriveAudioSettings={volume:1,ui:true,footsteps:true,modes:true,warnings:true,actions:true};
   constructor(private readonly changed:(status:DriveAudioStatus)=>void){}
+  configure(settings:Partial<DriveAudioSettings>):void{
+    const volume=settings.volume;
+    if(typeof volume==='number'&&Number.isFinite(volume))this.preferences.volume=Math.min(1,Math.max(0,volume));
+    for(const key of ['ui','footsteps','modes','warnings','actions'] as const)if(typeof settings[key]==='boolean')this.preferences[key]=settings[key]!;
+    if(this.output)this.output.gain.value=.6*this.preferences.volume;
+    this.bank?.stop();
+  }
+  async preview(cue:'ready'|'warning'|'mode'|'footstep'):Promise<void>{
+    if(this.status!=='on')await this.toggle();
+    if(this.status==='on')this.bank?.play(cue==='mode'?{cue,mode:'locomotion'}:{cue});
+  }
+  private allowed(event:DriveSoundEvent):boolean{
+    return 'action' in event?this.preferences.actions:event.cue==='footstep'?this.preferences.footsteps:event.cue==='mode'?this.preferences.modes:event.cue==='warning'?this.preferences.warnings:this.preferences.ui;
+  }
   get status():DriveAudioStatus{
     return this.failed?'unavailable':this.pending?'pending':!this.wanted?'off':this.interrupted||this.context?.state!=='running'?'resume':'on';
   }
@@ -185,7 +201,7 @@ export class DriveAudio {
       if(!this.context){
         const Constructor=globalThis.AudioContext??(globalThis as unknown as {webkitAudioContext?:typeof AudioContext}).webkitAudioContext;
         if(!Constructor)throw new Error('Web Audio unavailable');
-        this.context=new Constructor();this.output=createDriveAudioOutput(this.context,this.context.destination,'minimal');
+        this.context=new Constructor();this.output=createDriveAudioOutput(this.context,this.context.destination,'minimal');this.output.gain.value=.6*this.preferences.volume;
         this.bank=new DriveSoundBank(this.context,this.output,'minimal');
         this.context.addEventListener('statechange',()=>this.changed(this.status));
       }
@@ -199,7 +215,7 @@ export class DriveAudio {
       ]);}finally{clearTimeout(timer);}
       if(generation!==this.generation)return;
       this.interrupted=!resumed||this.context.state!=='running';
-      if(!this.interrupted)this.bank!.play({cue:'ready'});
+      if(!this.interrupted&&this.preferences.ui)this.bank!.play({cue:'ready'});
     }catch{this.failed=!this.bank;this.interrupted=true;if(this.failed)this.wanted=false;}
     finally{if(generation===this.generation){this.pending=false;this.changed(this.status);}}
   }
@@ -218,8 +234,8 @@ export class DriveAudio {
     this.previousGesture=state.gesture;this.previousMode=state.mode;
     if(this.status!=='on')return;
     try{
-      for(const event of events)if(event.cue!=='action'||actionSounds===undefined)this.bank?.play(event);
-      if(active&&state.body==='upright')for(const event of actionSounds??[])this.bank?.play(event);
+      for(const event of events)if(this.allowed(event)&&(event.cue!=='action'||actionSounds===undefined))this.bank?.play(event.cue==='mode'?{...event,mode:state.mode}:event);
+      if(active&&state.body==='upright')for(const event of actionSounds??[])if(this.allowed(event))this.bank?.play(event);
     }catch{this.failed=true;this.bank?.stop();this.changed(this.status);}
   }
 }

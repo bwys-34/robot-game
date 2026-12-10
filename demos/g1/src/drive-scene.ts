@@ -36,6 +36,7 @@ export class DriveScene {
   private readonly debugSupport=new THREE.Group();
   private readonly hoist=new DriveHoistVisual();
   private readonly reception=new DriveReceptionVisual();
+  private readonly staticVisitor=new THREE.Group();
   private readonly gallery=new DriveGallery();
   private readonly campus=new DriveCampusVisual();
   private readonly debugMarker=new THREE.Mesh(new THREE.SphereGeometry(.055,12,8),new THREE.MeshBasicMaterial({color:0xd1aa4c,transparent:true,opacity:.65,depthTest:false}));
@@ -84,7 +85,7 @@ export class DriveScene {
     const pmrem=new THREE.PMREMGenerator(this.renderer),environment=new RoomEnvironment();
     this.scene.environment=pmrem.fromScene(environment,.04).texture;environment.dispose();pmrem.dispose();
     this.scene.add(this.gallery.group,this.campus.group);
-    const visitor=new THREE.Group(),coat=new THREE.MeshStandardMaterial({color:'#c4a67b',roughness:.95});
+    const visitor=this.staticVisitor,coat=new THREE.MeshStandardMaterial({color:'#c4a67b',roughness:.95});
     const body=new THREE.Mesh(new THREE.CylinderGeometry(.12,.18,.57,12),coat);body.position.y=.59;
     const head=new THREE.Mesh(new THREE.SphereGeometry(.115,16,12),new THREE.MeshStandardMaterial({color:'#ead9b8'}));head.position.y=1.02;
     visitor.add(body,head);
@@ -145,6 +146,7 @@ export class DriveScene {
   update(dt:number,state:DriveState,look:number,driving=false):DriveGesture|null{
     const completed=this.rig?.update(dt,state)??null;
     this.hoist.update(state,this.rig);
+    this.staticVisitor.visible=state.experience!=='reception';
     this.reception.update(dt,state,this.reduced);
     this.debugSupport.visible=state.mode==='debug'&&!state.hoistAvailable;this.debugMarker.visible=state.mode==='debug'&&state.debugTab==='joints'&&state.body==='upright';
     this.debugSupport.position.set(state.x,0,state.z);this.debugSupport.rotation.y=state.yaw;
@@ -167,7 +169,7 @@ export class DriveScene {
       (this.marker.material as THREE.MeshBasicMaterial).opacity=this.reduced?.85:.75+Math.sin(this.time*2.5)*.1;
     }
     const destination=state.target;
-    this.pointer.rotation.z=Math.PI;this.pointer.visible=navigating&&(state.experience!=='course'||state.course.level!=='advanced');
+    this.pointer.rotation.z=Math.PI;this.pointer.visible=navigating&&!receptionNavigating&&(state.experience!=='course'||state.course.level!=='advanced');
     if(this.pointer.visible)this.pointer.position.set(destination.x,state.supportHeight+1.48+(this.reduced?0:Math.sin(this.time*2)*.035),destination.z);
     this.targetBadge.visible=navigating&&!hoistNavigating&&!receptionNavigating&&!challengeNavigating;
     if(this.targetBadge.visible){

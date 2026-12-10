@@ -3,19 +3,32 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#edf2ec"><title>杭州机器人学校 · G1 驾驶体验</title><link rel="icon" href="data:,">
+  <style>
+    body[data-g1-layout=pending] { background:#f3f2ea; overflow:hidden }
+    body[data-g1-layout=pending]>:not(#g1-layout-status) { visibility:hidden; opacity:0; pointer-events:none }
+    #g1-layout-status { display:none }
+    body[data-g1-layout=pending]>#g1-layout-status {
+      position:fixed; inset:0; margin:0; display:grid; place-items:center; color:#17231b;
+      font:600 clamp(16px,2vw,28px)/1.5 "Microsoft YaHei",system-ui,sans-serif;
+    }
+  </style>
   <link rel="stylesheet" href="style.css?v=2026-11-28-preview-2">
   <link rel="stylesheet" href="visitor-controls.css?v=2026-11-28-preview-2">
   <link rel="stylesheet" href="tutorial.css?v=2026-11-28-preview-2">
   <link rel="stylesheet" href="fall-feedback.css?v=2026-11-28-preview-2">
   <link rel="stylesheet" href="hoist.css?v=2026-11-28-preview-2">
-  <link rel="stylesheet" href="reception.css?v=2026-11-28-preview-2">
+  <link rel="stylesheet" href="reception.css?v=20261208-first-paint">
   <link rel="stylesheet" href="challenges.css?v=2026-11-28-preview-2">
   <link rel="stylesheet" href="stage-transport.css?v=2026-11-28-preview-2">
+  <link rel="stylesheet" href="../layout-b-shared.css?v=20261209">
+  <link rel="stylesheet" href="kiosk-b.css?v=20261209">
+  <link rel="stylesheet" href="../layout-b-responsive.css?v=20261208-b2">
 </head>
-<body data-experience="free">
-  <header class="site-header"><a href="../" class="brand">杭州机器人学校 <span>/</span> <small>G1 LAB</small></a><a class="back-link" href="../">返回关节探索 ↗</a></header>
+<body data-g1-layout="pending">
+  <p id="g1-layout-status" role="status">正在准备 G1 界面…</p>
+  <header class="site-header"></header>
   <main>
-    <div class="page-heading"><div><p class="eyebrow">TAKE THE CONTROLS / 接过手柄，走进校园</p><h1>今天，你来驾驶 G1<span>。</span></h1></div><div class="experience-switch" role="group" aria-label="选择玩法"><button data-experience="free" aria-pressed="true"><b>自由体验</b><small>驾驶 / 吊架 / 调试</small></button><button data-experience="mission" aria-pressed="false"><b>操作入门</b><small>一步一步，学会驾驶</small></button><button data-experience="reception" aria-pressed="false"><b>接待挑战</b><small>绕行 / 停车 / 招呼</small></button><button data-experience="course" aria-pressed="false"><b>驾驶考场</b><small>柱阵 / 窄道 / 停靠</small></button><button data-experience="show" aria-pressed="false"><b>舞台挑战</b><small>绕障 / 就位 / 演出</small></button></div><div class="session-pill"><i></i><span id="connection-label">手柄待连接</span></div></div>
+    <div class="page-heading" hidden><div class="experience-switch" role="group" aria-label="选择玩法"><button data-experience="free" aria-pressed="true"><b>自由体验</b><small>驾驶 / 吊架 / 调试</small></button><button data-experience="mission" aria-pressed="false"><b>操作入门</b><small>一步一步，学会驾驶</small></button><button data-experience="reception" aria-pressed="false"><b>接待挑战</b><small>看需求 / 停靠 / 回应</small></button><button data-experience="course" aria-pressed="false"><b>驾驶考场</b><small>柱阵 / 窄道 / 停靠</small></button><button data-experience="show" aria-pressed="false"><b>舞台挑战</b><small>绕障 / 就位 / 演出</small></button></div><div class="session-pill"><i></i><span id="connection-label">手柄待连接</span></div></div>
     <nav class="drive-modes" aria-label="驾驶模式"><div role="group" aria-label="选择模式"><button data-drive-mode="locomotion" aria-pressed="true"><span>01</span>行走</button><button data-drive-mode="stand" aria-pressed="false"><span>02</span>锁定站立</button><button data-drive-mode="damp" aria-pressed="false"><span>03</span>阻尼</button><button data-drive-mode="zero" aria-pressed="false"><span>04</span>零力矩</button><button data-drive-mode="performance" aria-pressed="false"><span>05</span>动作表演</button><button data-drive-mode="debug" aria-pressed="false"><span>06</span>调试实验</button></div><section class="mode-info" aria-live="polite" aria-atomic="true"><b id="mode-title">行走 · 主动保持平衡 · 摇杆驾驶</b><p id="mode-copy">左摇杆移动，右摇杆转身；松开摇杆后双脚站稳，可切换低速 / 高速。</p></section></nav>
     <div class="drive-layout">
       <section class="stage" aria-label="三维驾驶场景">
@@ -100,17 +113,19 @@
             <div class="hoist-bottom"><div class="hoist-drive"><b>左杆移动 · 右杆转身</b><div id="hoist-directions"><button data-hold="forward" aria-label="吊挂体验前进">↑</button><button data-hold="back" aria-label="吊挂体验后退">↓</button><button data-hold="left" aria-label="吊挂体验左移">←</button><button data-hold="right" aria-label="吊挂体验右移">→</button><button data-hold="turn-left" aria-label="吊挂体验左转">↶</button><button data-hold="turn-right" aria-label="吊挂体验右转">↷</button></div></div><div class="hoist-actions"><button id="hoist-primary" class="primary">A 确认挂接</button><button id="hoist-debug">进入调试 / 配舞蹈 ↗</button><button id="hoist-walk">恢复行走 ↗</button></div></div>
             <p id="hoist-keys">A 挂接 / 恢复 / 解挂</p><p id="hoist-knowledge">网页吊带为教学示意，不连接实机。</p>
           </section>
-          <section id="reception-panel" aria-label="迎接游客任务" hidden>
-            <div class="reception-heading"><div><p class="eyebrow">G1 TRAINEE / 实习驾驶员 · 第一章</p><h2 id="reception-title">绕过展台，去迎接游客</h2></div><output id="reception-step">01 / 04</output></div>
-            <div class="reception-route" aria-label="接待进度"><span id="reception-route-0" data-state="current"><b>01</b>绕行</span><span id="reception-route-1"><b>02</b>停车</span><span id="reception-route-2"><b>03</b>转向</span><span id="reception-route-3"><b>04</b>招呼</span></div>
-            <p id="reception-description" aria-live="polite">先通过展台右侧的两枚金色路标，再前往游客面前。</p>
-            <div class="reception-live"><b id="reception-live" role="status">按 A 开始接待挑战</b><div class="reception-meter" role="progressbar" aria-label="当前任务进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="reception-progress"></span></div></div>
-            <div id="reception-play-controls">
-              <div class="reception-controls"><div class="reception-driving"><b>左杆移动 · 右杆转向</b><div id="reception-directions"><button data-hold="forward" aria-label="接待挑战前进">↑</button><button data-hold="back" aria-label="接待挑战后退">↓</button><button data-hold="left" aria-label="接待挑战左移">←</button><button data-hold="right" aria-label="接待挑战右移">→</button><button data-hold="turn-left" aria-label="接待挑战左转">↶</button><button data-hold="turn-right" aria-label="接待挑战右转">↷</button></div><button id="reception-speed">低速 · 点此切高速</button></div><div class="reception-actions"><button id="reception-primary" class="primary">左杆移动 · 右杆转向</button><div><button id="reception-wave">挥手招呼</button><button id="reception-bow">礼貌鞠躬</button></div><button id="reception-hint">需要一点提示？</button></div></div>
-              <p id="reception-hint-copy" hidden></p><p id="reception-keys">左杆移动 · 右杆转向 · A 招呼</p>
-            </div>
-            <div id="reception-scorecard" hidden><div class="reception-result"><div><span id="reception-stars">★★★</span><b>游客：你好，G1！</b><small id="reception-result-copy"></small></div><strong><output id="reception-score">100</output><small> / 100</small></strong></div><div class="reception-breakdown"><div>停车<output id="reception-score-parking">20</output><small>/ 20</small></div><div>朝向<output id="reception-score-facing">20</output><small>/ 20</small></div><div>稳健<output id="reception-score-care">20</output><small>/ 20</small></div><div>招呼<output id="reception-score-greeting">30</output><small>/ 30</small></div><div>独立<output id="reception-score-independent">10</output><small>/ 10</small></div></div><p>点「重来」再挑战，或回到「自由体验」继续探索。</p></div>
-            <p id="reception-knowledge"></p>
+          <section id="student-drive-work" hidden><button id="student-drive-play" type="button">播放摆姿作品</button><span id="student-drive-copy" role="status"></span></section>
+          <section id="reception-panel" aria-label="迎宾实训" hidden>
+            <div class="student-reception-head"><div><small id="reception-step"></small><h2 id="reception-title">迎宾实训</h2></div>
+              <div class="reception-options"><label>深度 <select id="reception-depth"><option value="basic">基础</option><option value="intermediate" selected>进阶</option><option value="engineering">工程</option></select></label><button id="reception-speed">低速 · 切换高速</button></div></div>
+            <blockquote id="reception-speech"></blockquote>
+            <div id="reception-readings"><div>距离 <b id="reception-distance"></b></div><div>朝向 <b id="reception-angle"></b></div><div>速度 <b id="reception-velocity"></b></div><div>转速 <b id="reception-turn"></b></div></div>
+            <p id="reception-follow" hidden></p>
+            <p id="reception-live" role="status"></p>
+            <button id="reception-primary" class="primary" hidden></button>
+            <div id="reception-actions" hidden><p>锁定站立后再回应，停下脚步才能稳定做手臂动作。</p><div>
+              <button id="reception-wave">挥手招呼</button><button id="reception-bow">礼貌鞠躬</button><button id="reception-invite">邀请指引</button><button id="reception-handshake">伸手握手</button></div></div>
+            <div id="reception-scorecard" hidden><strong><output id="reception-score"></output> / 100</strong><p id="reception-report"></p><p id="reception-metrics"></p><button class="primary" id="reception-next">接待下一位游客</button></div>
+            <div id="reception-directions" hidden><button data-hold="forward" aria-label="前进">↑</button><button data-hold="back" aria-label="后退">↓</button><button data-hold="left" aria-label="左移">←</button><button data-hold="right" aria-label="右移">→</button><button data-hold="turn-left" aria-label="左转">↶</button><button data-hold="turn-right" aria-label="右转">↷</button></div>
           </section>
           <p id="drive-message" role="status">先自由体验，或点上方“操作入门”，一步一步试。</p>
         </section>
@@ -121,6 +136,7 @@
   </main>
   <button id="fullscreen-reenter" hidden>返回全屏 ↗</button>
   <div id="fall-feedback" aria-hidden="true"></div>
-  <script src="app.js?v=2026-11-28-drive-model" defer></script>
+  <script src="app.js?v=20261208-first-paint" defer></script>
+  <script src="kiosk-b.js?v=20261208-first-paint" defer onerror="document.getElementById('g1-layout-status').textContent='界面加载失败，请刷新页面重试。'"></script>
 </body>
 </html>

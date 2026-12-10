@@ -44,7 +44,7 @@ export class GameManager {
   }
 
   beginChain(): boolean {
-    if ((this.currentExperience === 'challenge' && !this.unlocked) || this.hasFallen) return false;
+    if (this.hasFallen) return false;
     this.currentMode = 'chain';
     this.outsideDuration = 0;
     return true;

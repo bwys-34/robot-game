@@ -1,0 +1,53 @@
+#student-workbench,#student-joint-tools { display:grid; gap:.48rem; align-content:start; color:#17231b }
+#student-workbench p,#student-joint-tools p { margin:.25em 0 }
+#student-workbench button,#student-workbench select,#student-workbench input[type=number],#student-joint-tools button {
+  min-height:44px; border:1px solid #b9c5ae; border-radius:12px; padding:.32em .64em; background:#f8f8ef; color:#17231b; font:inherit;
+}
+#student-workbench button[aria-pressed=true],#student-joint-tools button[aria-pressed=true],#student-submit,#student-save { background:#d6ea6e; border-color:#a6ba53 }
+#student-tabs,.student-task-controls,#student-chain,#student-blocks { display:flex; flex-wrap:wrap; gap:.35em }
+#student-tabs button { flex:1 1 auto }
+#student-deviations { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr)); gap:.2em; margin:.25em 0 }
+#student-deviations button { text-align:left; font-variant-numeric:tabular-nums }
+#student-deviations button:first-child { border-color:#5d7f2c; background:#e6ecdc }
+#student-frames { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr)); gap:.25em }
+#student-frames>div { display:flex; align-items:center; gap:.22em; padding:.2em; background:#e6ecdc; border-radius:.45em }
+#student-frames>div[data-unsafe] { background:#f1c8b9; outline:1px solid #a73e2d }
+#student-frames input { width:4em }
+#student-joint-tools { font-size:.9em }
+#student-balance,.student-coach { color:#17231b; background:#f3f2ea; border:1px solid #c3cbb6 }
+#student-balance { justify-self:start; max-width:100%; padding:.4em .65em; border-radius:12px; font-variant-numeric:tabular-nums }
+#student-balance[data-state=outside] { background:#f3ccbf; color:#70291c }
+.student-coach { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5em; padding:.38em .6em; border-radius:12px }
+.student-coach b { color:#405718 }
+body.kb-model #student-coach,body.kb-model #student-balance { font-size:clamp(18px,2.2vw,25px) }
+body.kb-model #student-joint-tools,body.kb-model #student-workbench { font-size:clamp(18px,2.3vw,25px) }
+body.kb-model[data-kb-panel=challenge] .kb-joint-picker,
+body.kb-model[data-kb-panel=challenge] .kb-joint-head,
+body.kb-model[data-kb-panel=challenge] .kb-joints,
+body.kb-model[data-kb-panel=challenge] .joint-controls { display:flex!important }
+body.kb-model[data-kb-panel=challenge] .kb-joint-picker { flex-direction:column; gap:7px }
+body.kb-model[data-kb-panel=challenge] .kb-overlay-top { display:flex }
+body.kb-model[data-kb-panel=challenge] #stage-step:after { content:'03' }
+body.kb-model[data-kb-panel=challenge] .kb-challenge-tools { display:none }
+body.kb-model[data-kb-panel=challenge] .joint-panel { gap:10px }
+body.kb-model[data-kb-panel=challenge] .kb-joint-head { height:auto }
+body.kb-model[data-kb-panel=challenge] .angle-value output { font-size:60px }
+body.kb-model #student-joint-tools button,body.kb-model #student-workbench button,body.kb-model #student-workbench select { min-height:54px }
+body.kb-model[data-kb-panel=challenge] #student-workbench { order:2 }
+body.kb-model[data-kb-panel=challenge] #student-joint-tools { order:1 }
+body.kb-model[data-kb-panel=challenge] #knee-angle { height:68px; min-height:68px }
+body.kb-model[data-kb-panel=challenge] #knee-angle::-webkit-slider-thumb { height:60px; width:60px; margin-top:-22px }
+body.kb-model[data-kb-panel=challenge] #viewer { flex-basis:min(960px,51dvh); height:min(960px,51dvh) }
+body.kb-model[data-kb-panel=challenge] .kb-observe-extra { display:block!important }
+body.kb-model[data-kb-panel=challenge] .kb-joint-head #active-part-label { font-size:clamp(26px,3.3vw,38px) }
+#student-workbench,#student-joint-tools { width:100%; align-self:stretch }
+#student-slider-target { display:block; font-size:.85em; color:#547229; font-weight:650 }
+body.kb-model[data-kb-panel=challenge] #viewer { flex-basis:min(900px,47dvh); height:min(900px,47dvh) }
+body.kb-model[data-kb-panel=challenge] #stage-task { width:min(76%,700px); min-height:96px; padding:12px 20px }
+body.kb-model[data-kb-panel=challenge] #stage-task-detail { font-size:21px }
+body.kb-model[data-kb-panel=challenge] .kb-joint-picker .kb-joints button,
+body.kb-model[data-kb-panel=challenge] .kb-joint-settings button { min-height:54px }
+#student-frames { grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr)) }
+#student-frames>div { flex-wrap:wrap }
+#student-frames button,#student-frames select { white-space:nowrap }
+body.kb-model[data-kb-panel=challenge] .kb-joint-picker button { height:64px; font-size:25px }

@@ -11,6 +11,7 @@ import {tutorialGuide,TUTORIAL_TASK_COUNT,TUTORIAL_ROUTE} from './drive-tutorial
 import {DriveBindingsPanel} from './drive-bindings-panel';
 import type {DriveBindings} from './drive-bindings';
 import {DriveHoistPanel} from './drive-hoist-panel';
+import {RECEPTION_CONFIG} from './drive-reception';
 import {DriveReceptionPanel} from './drive-reception-panel';
 import {DriveChallengePanel} from './drive-challenge-panel';
 import {DriveStagePanel} from './drive-stage-panel';
@@ -55,7 +56,9 @@ export class DrivePanel {
       <text x="${mapX(-6)}" y="${mapZ(11)}" text-anchor="middle" font-size="8" fill="#466655">柱阵</text><text x="${mapX(6.3)}" y="${mapZ(8.25)}" text-anchor="middle" font-size="8" fill="#f6f0d9">舞台</text>
       <text x="${mapX(1)}" y="${mapZ(17.4)}" text-anchor="middle" font-size="7" fill="#466655">窄道 → 转角 → 停靠</text>
       <path class="map-route" d="M${mapX(0)} ${mapZ(0)} ${mapX(0)} ${mapZ(-1.55)} ${mapX(1.3)} ${mapZ(-.65)}"/>
-      <circle class="map-visitor" cx="${mapX(DRIVE_CONFIG.visitor.x)}" cy="${mapZ(DRIVE_CONFIG.visitor.z)}" r="4"/>
+      <rect id="map-reception-plinth" class="map-plinth" x="${mapX(RECEPTION_CONFIG.obstacle.x)}" y="${mapZ(RECEPTION_CONFIG.obstacle.z)}" width="${RECEPTION_CONFIG.obstacle.width*mapScale}" height="${RECEPTION_CONFIG.obstacle.depth*mapScale}" visibility="hidden"/>
+      <circle id="map-crossing" r="3" fill="#a75036" visibility="hidden"/>
+      <circle id="map-visitor" class="map-visitor" cx="${mapX(DRIVE_CONFIG.visitor.x)}" cy="${mapZ(DRIVE_CONFIG.visitor.z)}" r="4"/>
       <g id="map-hoist"><circle cx="${mapX(HOIST_CONFIG.x)}" cy="${mapZ(HOIST_CONFIG.z)}" r="7" fill="none" stroke="#b69243"/><text x="${mapX(HOIST_CONFIG.x)}" y="${mapZ(HOIST_CONFIG.z)+3}" font-size="9" text-anchor="middle" fill="#9b7732">H</text></g>
       <circle id="map-target" r="6"/><g id="map-robot"><circle r="6"/><path d="m0-5 3 8-3-2-3 2Z"/></g>`;
     this.bindingsPanel=new DriveBindingsPanel(bindings);
@@ -276,6 +279,18 @@ export class DrivePanel {
     feedback.attribute(map,'transform',`translate(${mapX(state.x)} ${mapZ(state.z)}) rotate(${180-state.yaw*180/Math.PI})`);
     // Position is part of the visitor's map telemetry, also useful in browser QA.
     feedback.attribute(map,'data-x',String(state.x));feedback.attribute(map,'data-z',String(state.z));feedback.attribute(map,'data-yaw',String(state.yaw));
+    const visitor=document.getElementById('map-visitor')!,reception=state.experience==='reception';
+    const visitorPoint=reception?state.reception.visitor:DRIVE_CONFIG.visitor;
+    const crossing=reception?state.reception.crossing:null;
+    const crossingMarker=document.getElementById('map-crossing')!;
+    feedback.attribute(crossingMarker,'visibility',crossing?'visible':'hidden');
+    if(crossing){
+      feedback.attribute(crossingMarker,'cx',String(mapX(crossing.x)));
+      feedback.attribute(crossingMarker,'cy',String(mapZ(crossing.z)));
+    }
+    feedback.attribute(document.getElementById('map-reception-plinth')!,'visibility',reception?'visible':'hidden');
+    feedback.attribute(visitor,'cx',String(mapX(visitorPoint.x)));
+    feedback.attribute(visitor,'cy',String(mapZ(visitorPoint.z)));
     const target=document.getElementById('map-target')!;feedback.attribute(target,'cx',String(mapX(state.target.x)));feedback.attribute(target,'cy',String(mapZ(state.target.z)));
     feedback.attribute(target,'r',String(state.target.radius*mapScale));
     feedback.attribute(target,'data-x',String(state.target.x));feedback.attribute(target,'data-z',String(state.target.z));feedback.attribute(target,'data-radius',String(state.target.radius));

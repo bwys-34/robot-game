@@ -1,19 +1,23 @@
+import {readStudentWork,WORK_STORAGE} from './student-motion';
 import {DriveBindings} from './drive-bindings';
 import {DriveScene} from './drive-scene';
 import {DriveState,type DriveExperience} from './drive-state';
 import {DriveInput,DriveActivationInput} from './drive-input';
 import {DrivePanel,element,type DriveSource} from './drive-panel';
 import {EMPTY_DRIVE_COMMAND,type DriveCommand} from './drive-config';
-import type {DrivePadProfile} from './drive-pad-layout';
-import {DriveAudio,type DriveAudioStatus} from './drive-audio';
+import {normalizeDrivePad,type DrivePadProfile} from './drive-pad-layout';
+import {DriveAudio,type DriveAudioStatus,type DriveAudioSettings} from './drive-audio';
 import {DriveFallHaptics,hapticCapability} from './drive-haptics';
 import {COURSE_LEVELS,type CourseLevel} from './drive-course';
 
 let layout:DrivePadProfile='standard';try{if(localStorage.getItem('g1-drive-layout-v1')==='exhibition-android')layout='exhibition-android';}catch{}
 let bindingStorage:Storage|undefined;try{bindingStorage=localStorage;}catch{}
 const bindings=new DriveBindings(bindingStorage);
-const state=new DriveState({experience:'free'}),input=new DriveInput(undefined,layout,b=>bindings.actionAt(b)),activation=new DriveActivationInput(layout),panel=new DrivePanel(bindings);
+const state=new DriveState({experience:new URLSearchParams(location.search).get('experience')==='reception'?'reception':'free'}),input=new DriveInput(undefined,layout,b=>bindings.actionAt(b)),activation=new DriveActivationInput(layout),panel=new DrivePanel(bindings);
+document.querySelector('.stage')!.append(document.querySelector('.map-card')!);
 const audio=new DriveAudio(updateAudioButton);
+document.addEventListener('g1-audio-settings',event=>audio.configure((event as CustomEvent<Partial<DriveAudioSettings>>).detail));
+document.addEventListener('g1-audio-preview',event=>{const cue=(event as CustomEvent<string>).detail;if(['ready','warning','mode','footstep'].includes(cue))void audio.preview(cue as 'ready'|'warning'|'mode'|'footstep');});
 const haptics=new DriveFallHaptics();
 try{haptics.setEnabled(localStorage.getItem('g1-drive-haptics-v1')!=='off');}catch{}
 function updateHapticButton(pad?:Gamepad){
@@ -40,15 +44,33 @@ element('sound-toggle').addEventListener('click',()=>{void audio.toggle();});
 let scene:DriveScene|undefined,source:DriveSource='pad',loaded=false,waiting=false;
 const activationKey=()=>layout==='standard'?'START（右侧 ≡）或 A':'A';
 let inputStatus='paused',copy=`按 ${activationKey()} 开始体验 · 松开按键与摇杆后接管；也可点击开始。`;
-let signature='',selected='',last=0,uiElapsed=0,fullscreenEntered=false;
+let signature:string|undefined,selected='',last=0,uiElapsed=0,fullscreenEntered=false;
 const pads=()=>{try{return [...navigator.getGamepads()].filter((p):p is Gamepad=>Boolean(p?.connected));}catch{return [];}};
-const render=()=>panel.render(state,{source,input:inputStatus,copy,loaded,waiting,armed:input.active,layout});
+let studentWork=readStudentWork();
+const render=()=>{
+  panel.render(state,{source,input:inputStatus,copy,loaded,waiting,armed:input.active,layout});
+  element('student-drive-work').hidden=!studentWork.length||state.experience!=='free';
+  const button=element<HTMLButtonElement>('student-drive-play');
+  button.disabled=!loaded||!state.running||state.paused||state.mode!=='stand'||state.body!=='upright'||Boolean(state.gesture);
+  button.textContent=state.studentPose?'停止摆姿作品':'播放摆姿作品';
+  const studentCopy=element('student-drive-copy');
+  if(state.studentPose)studentCopy.textContent=state.paused?'作品已暂停。':'正在播放关键帧作品。';
+  else if(studentCopy.textContent?.startsWith('正在播放')||studentCopy.textContent?.startsWith('作品已暂停'))studentCopy.textContent='播放结束。';
+};
+window.addEventListener('pageshow',()=>{studentWork=readStudentWork();});
+window.addEventListener('storage',event=>{if(event.key===WORK_STORAGE)studentWork=readStudentWork();});
+element('student-drive-play').addEventListener('click',()=>{
+  const message=element('student-drive-copy');
+  if(state.studentPose){state.stopStudentWork();message.textContent='';}
+  else message.textContent=state.startStudentWork(studentWork)?'正在播放关键帧作品。':'请在自由练习中远离吊架，停稳并锁定站立。';
+  render();
+});
 function suspend(message='窗口已暂停 · 回到此页后按 A 或点击继续',status='paused'){
   haptics.interrupt();
   waiting=false;activation.block();input.suspend();panel.clear();state.suspend(message);inputStatus=status;copy=message;render();
 }
 function start(){
-  if(!loaded)return;
+  if(!loaded||document.body.dataset.kbDialog==='true')return;
   panel.clear();
   element('drive-viewer').focus({preventScroll:true});
   if(source==='manual'){waiting=false;inputStatus='ready';copy='WASD 移动 · Q/E 转身 · M 模式 · [ / ] 选动作 · 1 执行 · P 暂停';state.start();render();return;}
@@ -75,7 +97,9 @@ function pause(){
 element('drive-start').addEventListener('click',start);element('drive-pause').addEventListener('click',pause);
 for(const button of document.querySelectorAll<HTMLButtonElement>('button[data-experience]'))button.addEventListener('click',()=>{
   const next=button.dataset.experience as DriveExperience;if(next===state.experience)return;
-  suspend();state.setExperience(next);scene?.reset();copy=state.message;render();
+  suspend();state.setExperience(next);scene?.reset();
+  if(next==='reception'&&source==='pad'&&!pads().length)chooseSource('manual');
+  copy=state.message;render();
 });
 element('drive-reset').addEventListener('click',()=>{
   suspend('任务已重置 · 按 A 或点击开始接待');state.reset();scene?.reset();render();
@@ -111,12 +135,17 @@ window.addEventListener('blur',()=>{audio.interrupt();suspend();});document.addE
 window.addEventListener('pagehide',()=>{audio.interrupt();suspend();});
 
 function refreshDevices(available:Gamepad[]){
-  const next=available.map(p=>`${p.index}:${p.id}:${p.mapping}`).join('|');if(next===signature)return;signature=next;
+  const compatible=available.filter(p=>normalizeDrivePad(p,layout));
+  const connection=compatible.length?'compatible':available.length?'mismatch':'absent';
+  if(document.body.dataset.padConnection!==connection)document.body.dataset.padConnection=connection;
+  const next=layout+'|'+available.map(p=>`${p.index}:${p.id}:${p.mapping}`).join('|')+'|'+compatible.map(p=>p.index).join(',');
+  if(next===signature)return;
+  signature=next;
   const select=element<HTMLSelectElement>('device-select');
   select.replaceChildren(...available.map(p=>new Option(`${p.index+1} · ${p.id}`,String(p.index))));
   if(!available.length)select.add(new Option('未读到手柄 · 按 A 唤醒',''));
-  if(available.some(p=>String(p.index)===selected))select.value=selected;
-  else {const preferred=available.find(p=>DriveInput.supported(p)&&/045e.*02e0|Xbox|STANDARD GAMEPAD/i.test(p.id))??available.find(p=>DriveInput.supported(p))??available[0];selected=preferred?String(preferred.index):'';select.value=selected;}
+  if((compatible.length?compatible:available).some(p=>String(p.index)===selected))select.value=selected;
+  else {const preferred=compatible.find(p=>/045e.*02e0|Xbox|STANDARD GAMEPAD/i.test(p.id))??compatible[0]??available[0];selected=preferred?String(preferred.index):'';select.value=selected;}
 }
 function tick(now:number){
   requestAnimationFrame(tick);
@@ -125,6 +154,17 @@ function tick(now:number){
   if(document.hidden)return;
   const available=pads();uiElapsed+=dt;if(uiElapsed>=.1)refreshDevices(available);
   const chosen=available.find(p=>String(p.index)===selected)??available.find(p=>DriveInput.supported(p))??available[0];
+  // Layout B sheets pause the live simulator and suppress both keyboard and pad
+  // activation until the user closes the sheet and explicitly resumes.
+  if(document.body.dataset.kbDialog==='true'){
+    if(waiting||input.active||state.running&&!state.paused)suspend('设置已打开 · 完成后点击继续');
+    else panel.clear();
+    activation.block();
+    haptics.interrupt();
+    if(scene&&loaded){scene.update(dt,state,0,false);scene.render(dt,false);}
+    if(uiElapsed>=.1){render();updateHapticButton(chosen);uiElapsed=0;}
+    return;
+  }
   if(activation.read(chosen?[chosen]:[],document.hasFocus(),loaded&&source==='pad'&&!waiting&&inputStatus!=='neutral'&&(!state.running||state.paused))){
     selected=String(chosen!.index);start();
   }
@@ -171,7 +211,11 @@ async function init(){
     scene=new DriveScene(element('drive-viewer'));
     scene.renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();suspend('画面连接中断 · 请重新加载页面');loaded=false;element('loading-copy').textContent='画面需要重新加载';element('loading').hidden=false;element('retry').hidden=false;render();});
     await scene.load();scene.update(1/60,state,0);scene.render(1/60,false);
-    loaded=true;element('loading').hidden=true;document.body.dataset.ready='true';render();requestAnimationFrame(tick);
+    loaded=true;
+    if(state.experience==='reception'&&!pads().length)chooseSource('manual');
+    element('loading').hidden=true;document.body.dataset.ready='true';render();requestAnimationFrame(tick);
   }catch(error){console.error('G1 driving:',error);element('loading-copy').textContent='模型暂时无法显示，请重试';element('retry').hidden=false;copy='请确认浏览器支持 WebGL，并通过本地预览地址打开。';render();}
 }
+state.reception.update(0,state);
+render();
 init();
