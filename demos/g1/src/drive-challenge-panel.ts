@@ -37,16 +37,19 @@ export class DriveChallengePanel {
     this.node('challenge-primary').addEventListener('click',()=>{if(this.primary)this.send(this.primary);});
     this.node('challenge-speed').addEventListener('click',()=>{if(this.current)this.send({speedMode:this.current.speedMode==='slow'?'fast':'slow'});});
     this.node('challenge-hint').addEventListener('click',()=>{this.hintShown=!this.hintShown;});
+    this.node('challenge-retry').addEventListener('click',()=>document.dispatchEvent(new CustomEvent('g1-challenge-retry')));
+    this.node('challenge-select-other').addEventListener('click',()=>document.dispatchEvent(new CustomEvent('g1-challenge-menu')));
     for(let i=0;i<3;i++)this.node(`show-action-${i}`).addEventListener('click',()=>{const action=this.current?.show.program[i];if(action)this.send({actionTrigger:action});});
   }
   private node<T extends HTMLElement=HTMLElement>(id:string):T{return document.getElementById(id) as T;}
   render(s:DriveState,status:DriveStatus):void{
     this.current=s;const f=this.f,n=<T extends HTMLElement=HTMLElement>(id:string)=>this.node<T>(id);
-    const active=s.experience==='course'||s.experience==='show';f.property(n('challenge-panel'),'hidden',!active);
+    const active=s.experience==='course'||s.experience==='show'||s.experience==='challenge';f.property(n('challenge-panel'),'hidden',!active);
     f.attribute(document.body,'data-course-step',s.course.step);f.attribute(document.body,'data-show-step',s.show.step);
     f.attribute(document.body,'data-course-waypoint',String(s.course.waypointIndex));f.attribute(document.body,'data-show-action',String(s.show.actionIndex));
     f.attribute(document.body,'data-show-position-phase',s.show.positionPhase);
     if(!active)return;
+    if(s.experience==='challenge'){this.renderTimedChallenge(s,status,n);return;}
     if(this.experience!==s.experience){this.experience=s.experience;this.hintShown=false;}
     const course=s.experience==='course',task=course?s.course:s.show,complete=task.step==='complete',i=task.index;
     const practice=course&&s.course.level==='practice',exam=course&&!practice;
@@ -124,5 +127,48 @@ export class DriveChallengePanel {
     const names:Record<string,string>={route:'路线',parking:'停车',heading:'朝向',care:'稳健',preparation:'准备',positioning:'就位',performance:'演出'};
     f.property(n('challenge-breakdown'),'textContent',Object.entries(breakdown).map(([key,value])=>`${names[key]} ${value}`).join(' · '));
     f.property(n('challenge-knowledge'),'textContent',course?'路线 40 · 停车 25 · 朝向 15 · 稳健 20。倒地每次扣稳健 8 分，最低为 0；不比速度。':'准备 20 · 路线 20 · 就位 15 · 演出 30 · 稳健 15。倒地每次扣稳健 8 分，最低为 0。');
+  }
+  private renderTimedChallenge(s:DriveState,status:DriveStatus,n:<T extends HTMLElement=HTMLElement>(id:string)=>T):void{
+    const f=this.f,t=s.timedChallenge,complete=t.phase==='complete',running=s.running&&!s.paused,step=t.step,index=t.index,total=t.steps.length;
+    if(this.experience!==s.experience){this.experience=s.experience;this.hintShown=false;}
+    const remaining=Math.ceil(t.remaining),timeout=t.result?.cause==='timeout';
+    const stages=['绕柱','穿门','转弯','停车'];
+    const active=index<6?0:index<8?1:index<10?2:index<total?3:4;
+    const clock=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');
+    const phaseText=t.phase==='countdown'?`准备出发 · ${Math.ceil(t.countdownRemaining)}`:
+      t.phase==='paused'?`已暂停 · 剩余 ${clock}`:t.phase==='ready'?'点击开始，倒计时 3 秒后出发':
+      complete?(timeout?'时间到':'挑战完成'):`剩余 ${clock}　·　${t.score} 分`;
+    const directions=step?.kind==='parking'?(t.hold>0?'保持停稳 1 秒':'车头朝向停车框，正向驶入'):
+      active===0?'沿蓝线经过金圈':active===1?'正对窄门向前走':step?.label;
+    f.property(n('challenge-eyebrow'),'textContent','G1 DRIVING / 庭院驾驶');
+    f.property(n('challenge-title'),'textContent',t.title);
+    f.property(n('challenge-step'),'textContent',complete?`已完成 ${active} / 4 段`:`第 ${active+1} / 4 段`);
+    f.property(n('course-level'),'hidden',true);
+    f.property(n('challenge-description'),'textContent',complete?(timeout?'下次从起点重新出发':'全程通过，已在停车框内停稳'):
+      `路标 ${index+1} / ${total} · ${directions} · ${s.targetDistance.toFixed(1)} 米`);
+    f.html(n('challenge-route'),stages.map((label,i)=>
+      `<span data-state="${i<active?'done':i===active&&!complete?'current':''}"><b>${i<active?'✓':i+1}</b>${label}</span>`
+    ).join(''));
+    const progress=(index+(step?.kind==='parking'?t.progress:0))/total;
+    f.property(n('challenge-live'),'textContent',phaseText);
+    f.attribute(n('challenge-meter'),'style',`transform:scaleX(${progress})`);
+    f.attribute(n('challenge-meter').parentElement!,'aria-valuenow',String(Math.round(progress*100)));
+    const ready=running&&t.phase==='running'&&s.body==='upright'&&!s.needsNeutral&&!s.gesture&&!s.stageTransport.carrying;
+    f.attribute(n('challenge-panel'),'data-compact','false');f.property(n('challenge-controls'),'hidden',complete);
+    for(const button of n('challenge-directions').querySelectorAll<HTMLButtonElement>('button'))f.property(button,'disabled',!ready||s.mode!=='locomotion');
+    f.property(n<HTMLButtonElement>('challenge-speed'),'disabled',!ready||s.mode!=='locomotion');f.property(n('challenge-speed'),'textContent',s.speedMode==='slow'?'低速 · 点此切高速':'高速 · 点此切低速');
+    let primary:Partial<DriveCommand>|null=null,primaryText='沿蓝线行驶';
+    if(!running&&!complete){primary={};primaryText='按开始进入挑战';}
+    else if(s.body==='fallen'){primary={recover:true};primaryText='起身，继续挑战';}
+    else if(s.stageTransport.carrying)primaryText='工作人员搬运中…';
+    else if(s.mode!=='locomotion'){primary={mode:'locomotion'};primaryText='恢复行走';}
+    this.primary=primary;f.property(n('challenge-primary'),'textContent',primaryText);f.property(n<HTMLButtonElement>('challenge-primary'),'disabled',!primary||!running||t.phase!=='running'||Boolean(s.gesture)||Boolean(primary?.stageAction&&s.stageTransport.hold<.65));
+    f.property(n('challenge-hint'),'hidden',complete);f.property(n('challenge-hint'),'textContent',this.hintShown?'收起提示':'看操作提示');
+    f.property(n('challenge-hint-copy'),'hidden',!this.hintShown||complete);f.property(n('challenge-hint-copy'),'textContent',step?.kind==='parking'?'先通过入口标线，再沿箭头正向驶入停车框，整机入框后松杆停稳。':active===1?'先到门前金圈，面向箭头，从两根门柱之间直行穿过。':active===2?'直走到拐角金圈，左转约 90°，对准绿色停车框前进。':`沿蓝线依次绕过前三根柱子，保持低速并按顺序经过每个目标圈。`);
+    f.property(n('challenge-keys'),'textContent',status.source==='manual'?'WASD 移动 · Q / E 转身 · R 起身 · P 暂停':'左杆移动 / 右杆转向 · A 开始 / 继续 · B 暂停');f.property(n('show-program'),'hidden',true);
+    f.property(n('challenge-result'),'hidden',!complete);f.property(n('challenge-score'),'textContent',String(t.score));const stars=t.score>=85?3:t.score>=65?2:1;f.property(n('challenge-stars'),'textContent','★'.repeat(stars)+'☆'.repeat(3-stars));
+    f.property(n('challenge-result-copy'),'textContent',t.result?.cause==='timeout'?`时间到 · 通过 ${t.result.completedSteps} / ${total} 个路标`:`用时 ${roundTime(t.elapsed)} · 通过全部 ${total} 个路标`);f.property(n('challenge-breakdown'),'textContent',`完成 ${active} / 4 段 · 碰撞 ${t.result?.impacts??0} · 倒地 ${t.result?.falls??s.falls}`);
+    for(const id of ['metrics','impacts','next'])f.property(n(`challenge-review-${id}`),'textContent','');
+    f.property(n('challenge-knowledge'),'hidden',complete);f.property(n('challenge-knowledge'),'textContent','两分钟内依次完成绕柱、穿门、转弯和停车。每完成一段会记录进度，时间到后结算当前成绩。');
   }
 }

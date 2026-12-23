@@ -101,10 +101,12 @@ export class DriveRig {
   private nominal(foot:Foot):THREE.Vector3 {return this.group.localToWorld(foot.rest.clone()).setY(foot.rest.y+this.groundHeight);}
   update(delta:number,state:RigDrive):DriveGesture|null {
     this.footfalls.length=0;this.actionSounds.length=0;
+    // Course selection can relocate a paused robot before the first start.
+    // Keep its world transform in sync while freezing the animation clock.
+    this.group.position.set(state.x,state.supportHeight??0,state.z);this.group.rotation.y=state.yaw;
     if(state.paused)return null;
     const dt=Math.max(0,Math.min(.05,Number.isFinite(delta)?delta:0));
     this.groundHeight=state.supportHeight??0;
-    this.group.position.set(state.x,this.groundHeight,state.z);this.group.rotation.y=state.yaw;
     const bodyStage=state.body??'upright';
     if(bodyStage!=='upright'){
       this.updateFallen(bodyStage,state);this.bodyStage=bodyStage;return null;

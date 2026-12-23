@@ -14,6 +14,21 @@ G1 模型、摆姿与驾驶统一使用方案 B。竖屏和手机使用上下排
 
 当前验证入口为 `node --test test/*.test.js` 和 `node test/g1-drive-reception.cjs`。浏览器脚本从仓库根目录运行，覆盖方案 B 四步入口、模型联动、工程偏差、关键帧检查与驾驶播放、迎宾地图与触屏方向键。开发浏览器截图保存在 `work/g1-student-qa/`。三位游客完整路线由 `test/g1-drive-reception.test.js` 在驾驶状态上分别以 30 和 60 Hz 验证。
 
+## G1 庭院地图替换与两分钟挑战（2026-12-23）
+
+沿用[原正式驾驶入口](https://bwys-34.github.io/robot-game/demos/g1/drive/)。课程菜单保留原有自由体验、操作入门、接待实训、驾驶考场和舞台演示，并在挑战项下增加唯一的「两分钟挑战」。不再按游客身份分组。挑战有 120 秒时限，按序经过绕柱、穿门、转向和停车目标。
+
+实时庭院使用新铺装、路线分区、门柱与停车位、围栏、绿化及学校立面视觉，接入原三维驾驶场景，替换原来单调的庭院地面和边缘表现。既有庭院边界与舞台/课程坐标继续沿用，保证驾驶碰撞和旧课程入口可用。实现位于 `drive-courtyard-floor.ts`、`drive-courtyard-garden.ts` 和 `drive-campus-visual.ts`。场景用 Canvas 地面贴图和合并静态几何，没有增加下载模型；这属于本机代码结构依据，仍须在目标屏上测帧率确认预算。
+
+本地开发时可用 `drive/?view=courtyard` 直接看全景，用 `drive/?challenge=two-minute-driving` 进入挑战。正式计时前有 3 秒准备，四段共 11 个路标，正向停车须整机入框并停稳 1 秒。按暂停或打开课程、设置时冻结计时。到时停止移动，可重开或返回课程。
+
+在根目录运行 `npm --prefix demos/g1 run build:drive` 和 `node --test test/*.test.js`。先用 `node tools/serve.cjs` 启动本地预览，再依次运行下列检查。浏览器脚本使用 Edge 和 Playwright，可设 `BROWSER_PATH`、`PLAYWRIGHT_CORE_PATH`。结果位于 `work/g1-layered-challenge-a/revised/`。
+
+- `node test/g1-layered-challenge.cjs` 检查单卡入口、竖屏和横屏布局、画布、暂停及全景。
+- `node test/g1-layered-route.cjs` 用键盘通过 11 个路标，核对结算与返回自由练习。
+- `node test/g1-courtyard-budget.cjs` 比较本机旧版和新版两种镜头的绘制调用、三角面和像素数。默认旧版为 `ac53c5b`，可用 `G1_BASE` 指定本地提交。
+- `node test/g1-layered-performance.cjs` 单独运行 120 秒转向测试，报告 `referencePassed` 并检查超时、冻结和重开。电脑数据和现场验收范围见[展厅项目上下文](../../docs/exhibition-context.md)。
+
 ## 采购屏幕性能测试
 
 厂家没有手柄时，可先打开 [手柄环境预检](../../gamepad-environment-check.html)。这是无外部依赖的单文件页面，检查 Gamepad 接口、安全访问、权限策略和实际调用，支持复制简明报告及下载 JSON。空列表不判故障；环境正常不代表底层驱动或实体手柄兼容通过。页面附带的 WebGL 信息也不替代下面的实际性能测试。判定单测：`node --test test/gamepad-environment.test.js`；浏览器验证：`node work/gamepad-environment/qa.cjs`（本地服务默认 8765）。

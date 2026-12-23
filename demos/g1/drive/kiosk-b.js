@@ -44,6 +44,13 @@
  const courses=[['入门',[['mission','操作入门','7 步：移动、转向、停车、锁定站立、阻尼、起身、动作表演']]],['练习',[['free','自由练习','自由操作；吊架、搬运上台、调试实验都在这里练习']]],['考核',[['reception','接待实训','三位游客 · 自选路线、停靠与回应'],['course','驾驶考场','6 段：入场、绕柱、窄道、直角弯、侧移、停靠'],['show','舞台演示实训','挂接、编节目、解挂、搬上台、就位、演出']]]];
  const names={};sheets.courses.innerHTML='<p>首次上课建议从“操作入门”开始；讲解时可以直接进入任意一课。</p>';
  courses.forEach(([label,items])=>{const group=make('div','kb-course-group','<h3>'+label+'</h3><div></div>');items.forEach(([id,name,copy])=>{names[id]=name;const b=document.querySelector('button[data-experience="'+id+'"]');b.classList.add('kb-course');b.querySelector('b').textContent=name;b.querySelector('small').textContent=copy;const text=make('span','kb-course-copy');text.append(b.querySelector('b'),b.querySelector('small'));b.append(text);const thumb=make('span','kb-course-thumb');b.prepend(thumb);const tag=make('span','kb-course-tag',id==='mission'?'首次建议':'进入 →');b.append(tag);b.addEventListener('click',close);group.lastChild.append(b);});sheets.courses.append(group);});
+ const challenge=make('div','kb-course-group kb-challenge-group','<h3>挑战</h3><div></div>');
+ const twoMinute=make('button','kb-course kb-challenge-course');twoMinute.type='button';twoMinute.dataset.challenge='two-minute-driving';
+ const challengeThumb=make('span','kb-course-thumb');const challengeCopy=make('span','kb-course-copy');
+ const challengeTitle=make('b','','两分钟挑战');const challengeDescription=make('small','','绕柱、穿门、转弯并完成正向停车 · 120 秒');
+ const challengeTag=make('span','kb-course-tag','开始 →');challengeCopy.append(challengeTitle,challengeDescription);twoMinute.append(challengeThumb,challengeCopy,challengeTag);
+ twoMinute.onclick=()=>{document.dispatchEvent(new CustomEvent('g1-challenge-select',{detail:'two-minute-driving'}));close();};
+ challenge.lastChild.append(twoMinute);sheets.courses.append(challenge);
  // Settings contain the actual controls, including their original event handlers.
  const settingRow=(label,node)=>{const row=make('div','kb-sheet-row','<label>'+label+'</label><div></div>');row.lastChild.append(node);sheets.settings.append(row);return row;};
  const source=document.querySelector('.source-switch');settingRow('操作方式',source);
@@ -83,7 +90,7 @@
   const notice=connectionState==='mismatch'?'手柄与当前布局不匹配。可以继续触屏操作，也可在右上角设置切换手柄布局。':connected?'已识别手柄。可在右上角设置切回手柄操作。':'没有检测到手柄，可以直接用屏幕操作；接上手柄会自动切回键位提示。';
   if(touchNotice.textContent!==notice)touchNotice.textContent=notice;
   const mode=body.dataset.mode||'locomotion',course=body.dataset.experience||'free',android=$('pad-layout').value==='exhibition-android';
-  const context=mode==='debug'?'debug':body.dataset.hoist?'hoist':['reception','course','show','mission'].includes(course)?course:!$('stage-transport-panel').hidden?'stage':'free';body.dataset.kbContext=context;
+  const context=mode==='debug'?'debug':body.dataset.hoist?'hoist':['reception','course','show','mission','challenge'].includes(course)?course:!$('stage-transport-panel').hidden?'stage':'free';body.dataset.kbContext=context;
   const keySig=[mode,android,manual,context].join('|');if(keySig!==lastKeys){lastKeys=keySig;knowledge.querySelector('b').textContent=copy[mode]||copy.locomotion;keyGrid.replaceChildren();
    const rows=[['locomotion','行走',android?'<kbd>LB</kbd> + <kbd>A</kbd> 恢复行走；左杆移动，右杆转向':'<kbd>RT</kbd> + <kbd>A</kbd> 恢复行走；左杆移动，右杆转向'],['stand','锁定站立',android?'点屏幕“锁定站立”；<kbd>LB</kbd> + <kbd>A</kbd> 恢复行走':'<kbd>START ≡</kbd> 单击站立 / 行走；空闲时双击切踏步'],['damp','阻尼',android?'<kbd>LB</kbd> + <kbd>B</kbd> 带阻力放松':'<kbd>LT</kbd> + <kbd>B</kbd> 带阻力放松'],['zero','零力矩',android?'<kbd>LB</kbd> + <kbd>Y</kbd> 电机不出力':'<kbd>LT</kbd> + <kbd>Y</kbd> 电机不出力'],['recover','起身复位',android?'<kbd>LB</kbd> + <kbd>X</kbd>':'<kbd>LT</kbd> + <kbd>X</kbd>'],['debug','调试实验',(android?'<kbd>LB</kbd> + <kbd>RB</kbd> 按住 0.8 秒':'<kbd>LT</kbd> + <kbd>RT</kbd>，LT 满 2 秒')+'；先切阻尼 / 零力矩'],['performance','动作表演','<kbd>RB</kbd> + <kbd>A</kbd><kbd>B</kbd><kbd>X</kbd><kbd>Y</kbd> 四段动作'],['greeting','接待动作',android?'十字键左右选动作，<kbd>A</kbd> 播放':'<kbd>SELECT</kbd> + <kbd>A</kbd> 握手 · <kbd>Y</kbd> 挥手 · <kbd>X</kbd> 转身挥手 · <kbd>B</kbd> 鞠躬'],['speed','速度',android?'低速点屏幕按钮；<kbd>LB</kbd> ×2 高速':'<kbd>LT</kbd> ×2 低速；<kbd>LB</kbd> ×2 高速']];
    table.innerHTML='<tbody>'+rows.map(([id,label,text])=>'<tr'+(id===mode?' class="current"':'')+'><th scope="row">'+label+'</th><td>'+text+'</td></tr>').join('')+'</tbody>';
@@ -93,7 +100,8 @@
     mode==='damp'||mode==='zero'?[[[modifier,'X'],'起身复位','倒地后恢复站立','recover-body'],[[android?'LB + RB':'LT + RT'],'调试实验',android?'按住 0.8 秒':'LT 组合按满 2 秒','kb-debug'],[[modifier,mode==='damp'?'Y':'B'],mode==='damp'?'零力矩':'阻尼模式','比较两种放松模式',mode==='damp'?'kb-zero':'kb-damp'],[[android?'LB + A':'RT + A'],'恢复行走','站稳后接管摇杆','kb-walk']]:
     mode==='debug'?[[['L'],'调节角度','上下调节当前关节'],[['A'],'确认校准','停稳后确认','lab-confirm'],[['X'],'诊断示范','观察实际动作','lab-demo'],[['Y'],'关节复位','回到初始角度','lab-reset']]:[[['RB','A/B'],'四段动作','RB + 彩色键直接表演','kb-performance'],[['←','→'],'选择动作','十字键左右切换'],[['A'],'播放所选动作','先站稳再表演','action-wave'],[[android?'LB + A':'START ×2'],'结束表演',android?'恢复行走':'回到站立','kb-walk']];
    cards.forEach(c=>keyGrid.append(card(...c)));}
-  if(course!==lastCourse){lastCourse=course;$('kb-courses').innerHTML='课程 · '+names[course]+' <small>▾</small>';}
+  const courseSignature=course+'|'+body.dataset.challengeId;
+  if(courseSignature!==lastCourse){lastCourse=courseSignature;const selectedChallenge=sheets.courses.querySelector('[data-challenge="'+body.dataset.challengeId+'"] .kb-course-copy b');const title=course==='challenge'?selectedChallenge?.textContent:names[course];$('kb-courses').innerHTML='课程 · '+(title||'自由练习')+' <small>▾</small>';}
   const running=$('drive-start').disabled&&body.dataset.input==='ready';body.dataset.kbRunning=String(running);$('drive-start').hidden=running;
   const session=pause.textContent+'|'+reset.textContent;if(session!==lastSession){lastSession=session;pause.dataset.symbol=pause.textContent.includes('继续')?'▷':'Ⅱ';reset.dataset.symbol='↻';}
   const performing=mode==='performance'&&context==='free';performancePanel.hidden=!performing;touchPanel.hidden=!manual||context!=='free'||performing;keyPanel.hidden=manual||context!=='free'||performing;hoistTask.hidden=context!=='hoist';
@@ -102,7 +110,7 @@
   const outcomes=[['mission','result-score','drive-result'],['reception','reception-score','reception-scorecard'],['course','challenge-score','challenge-result'],['show','challenge-score','challenge-result']];
   const signature=outcomes.map(([id,score,result])=>id===course&&!$(result).hidden?$(score).textContent:'').join('|');
   if(signature!==recordSignature){recordSignature=signature;outcomes.forEach(([id,score,result])=>{if(id===course&&!$(result).hidden){const value=parseInt($(score).textContent,10);if(Number.isFinite(value))records.set(id,Math.max(records.get(id)||0,value));}});}
-  sheets.courses.querySelectorAll('.kb-course').forEach(b=>{const id=b.dataset.experience;const score=records.get(id);const text=id===course?'当前课程':score!==undefined?'本次最佳 '+score+' · '+(score>=85?'优秀':score>=65?'良好':'待提高'):id==='mission'?'首次建议':'进入 →';const tag=b.querySelector('.kb-course-tag');if(tag.textContent!==text)tag.textContent=text;});
+  sheets.courses.querySelectorAll('.kb-course').forEach(b=>{const id=b.dataset.experience,challengeId=b.dataset.challenge;const score=records.get(id);const text=challengeId?challengeId===body.dataset.challengeId?'当前挑战':'进入 →':id===course?'当前课程':score!==undefined?'本次最佳 '+score+' · '+(score>=85?'优秀':score>=65?'良好':'待提高'):id==='mission'?'首次建议':'进入 →';const tag=b.querySelector('.kb-course-tag');if(tag.textContent!==text)tag.textContent=text;});
  }
  // Proxies are buttons, not new input bindings or state transitions.
  const proxies=make('div','kb-proxies');proxies.hidden=true;[['kb-speed-slow','[data-drive-speed="slow"]'],['kb-walk','[data-drive-mode="locomotion"]'],['kb-damp','[data-drive-mode="damp"]'],['kb-zero','[data-drive-mode="zero"]'],['kb-debug','[data-drive-mode="debug"]'],['kb-performance','[data-performance-slot="0"]']].forEach(([id,selector])=>{const b=make('button','');b.id=id;b.onclick=()=>document.querySelector(selector).click();proxies.append(b);});body.append(proxies);

@@ -8,6 +8,9 @@ export const TRAINING_PILLARS=Array.from({length:6},(_,i)=>post('训练立柱',-
 const widths={practice:1.4,exam:1.15,advanced:1};
 const centers={practice:-3,exam:0,advanced:3};
 export const TRAINING_GATES=TRAINING_LEVELS.map(level=>({level,x:centers[level],z:15,width:widths[level]}));
+export const yardGate={x:-.7,z:10.25,width:1.4};
+export const yardPosts=[-1,1].map(sign=>post('挑战门柱',yardGate.x+sign*(yardGate.width/2+.16),yardGate.z,.32));
+export const yardBay={minX:4.95,maxX:6.75,minZ:11.86,maxZ:13.34};
 export const TRAINING_OBSTACLES:readonly DriveObstacle[]=[
   ...TRAINING_PILLARS,
   ...TRAINING_GATES.flatMap(g=>[-1,1].map(sign=>post('考场门柱',g.x+sign*(g.width/2+.21),g.z))),

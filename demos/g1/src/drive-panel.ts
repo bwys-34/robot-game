@@ -16,7 +16,7 @@ import {DriveReceptionPanel} from './drive-reception-panel';
 import {DriveChallengePanel} from './drive-challenge-panel';
 import {DriveStagePanel} from './drive-stage-panel';
 import {roundReview,roundTime} from './drive-review';
-import {TRAINING_OBSTACLES} from './drive-training-layout';
+import {TRAINING_OBSTACLES,yardPosts,yardBay} from './drive-training-layout';
 export const element=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 export type DriveSource='pad'|'manual';
 export interface DriveStatus {source:DriveSource;input:string;copy:string;loaded:boolean;waiting:boolean;armed:boolean;layout?:DrivePadProfile;}
@@ -51,11 +51,11 @@ export class DrivePanel {
       <text x="${mapX((g.minX+g.maxX)/2)}" y="20" text-anchor="middle" font-size="8" fill="#466655">展厅</text>
       <text x="${mapX((l.minX+l.maxX)/2)}" y="20" text-anchor="middle" font-size="8" fill="#466655">实验室</text>
       <rect x="${mapX(-7.1)}" y="${mapZ(4)}" width="${5*mapScale}" height="${10.5*mapScale}" fill="#9ab5a1" opacity=".35"/>
-      ${TRAINING_OBSTACLES.map(o=>`<rect x="${mapX(o.x)}" y="${mapZ(o.z)}" width="${o.width*mapScale}" height="${o.depth*mapScale}" fill="#466655"/>`).join('')}
+      ${[...TRAINING_OBSTACLES,...yardPosts].map(o=>`<rect x="${mapX(o.x)}" y="${mapZ(o.z)}" width="${o.width*mapScale}" height="${o.depth*mapScale}" fill="#466655"/>`).join('')}
       <rect x="${mapX(3.95)}" y="${mapZ(6.5)}" width="${4.7*mapScale}" height="${3.5*mapScale}" fill="#587b6c" opacity=".45"/>
       <text x="${mapX(-6)}" y="${mapZ(11)}" text-anchor="middle" font-size="8" fill="#466655">柱阵</text><text x="${mapX(6.3)}" y="${mapZ(8.25)}" text-anchor="middle" font-size="8" fill="#f6f0d9">舞台</text>
       <text x="${mapX(1)}" y="${mapZ(17.4)}" text-anchor="middle" font-size="7" fill="#466655">窄道 → 转角 → 停靠</text>
-      <path class="map-route" d="M${mapX(0)} ${mapZ(0)} ${mapX(0)} ${mapZ(-1.55)} ${mapX(1.3)} ${mapZ(-.65)}"/>
+      <rect x="${mapX(yardBay.minX)}" y="${mapZ(yardBay.minZ)}" width="${(yardBay.maxX-yardBay.minX)*mapScale}" height="${(yardBay.maxZ-yardBay.minZ)*mapScale}" fill="#55ac8c"/><path class="map-route" d="M${mapX(0)} ${mapZ(0)} ${mapX(0)} ${mapZ(-1.55)} ${mapX(1.3)} ${mapZ(-.65)}"/>
       <rect id="map-reception-plinth" class="map-plinth" x="${mapX(RECEPTION_CONFIG.obstacle.x)}" y="${mapZ(RECEPTION_CONFIG.obstacle.z)}" width="${RECEPTION_CONFIG.obstacle.width*mapScale}" height="${RECEPTION_CONFIG.obstacle.depth*mapScale}" visibility="hidden"/>
       <circle id="map-crossing" r="3" fill="#a75036" visibility="hidden"/>
       <circle id="map-visitor" class="map-visitor" cx="${mapX(DRIVE_CONFIG.visitor.x)}" cy="${mapZ(DRIVE_CONFIG.visitor.z)}" r="4"/>
@@ -157,7 +157,7 @@ export class DrivePanel {
     feedback.property(element('control-profile-title'),'textContent',status.source==='manual'?'触屏 / 键盘 · 点卡片操作':guide.heading);
     feedback.property(element('control-profile-hint'),'textContent',status.source==='manual'?'卡片与手柄使用同一套状态切换':guide.hint);
     feedback.property(element('mode-modifier-label'),'textContent',observed?'LB':'LT / RT');
-    feedback.property(document.querySelector<HTMLElement>('.control-columns')!,'hidden',debug||state.hoistContext||['reception','course','show'].includes(state.experience));
+    feedback.property(document.querySelector<HTMLElement>('.control-columns')!,'hidden',debug||state.hoistContext||['reception','course','show','challenge'].includes(state.experience));
     feedback.property(element('lab-panel'),'hidden',!debug);
     if(debug){
       const lab=state.lab;
@@ -177,6 +177,7 @@ export class DrivePanel {
       for(const button of document.querySelectorAll<HTMLButtonElement>('#lab-joint-content button'))feedback.property(button,'disabled',!state.running||state.paused||state.body!=='upright'||state.needsNeutral);
     }
     feedback.attribute(document.body,'data-experience',state.experience);
+    feedback.attribute(document.body,'data-challenge-id',state.experience==='challenge'?state.challengeId:'');
     feedback.attribute(element('source-manual'),'aria-pressed',String(status.source==='manual'));
     feedback.attribute(element('source-pad'),'aria-pressed',String(status.source==='pad'));
     feedback.property(document.querySelector<HTMLElement>('.mission-card')!,'hidden',state.experience!=='mission');
@@ -295,7 +296,7 @@ export class DrivePanel {
     feedback.attribute(target,'r',String(state.target.radius*mapScale));
     feedback.attribute(target,'data-x',String(state.target.x));feedback.attribute(target,'data-z',String(state.target.z));feedback.attribute(target,'data-radius',String(state.target.radius));
     feedback.attribute(document.getElementById('map-hoist')!,'visibility',state.hoistAvailable?'visible':'hidden');
-    feedback.attribute(target,'visibility',state.experience==='mission'&&tutorial.navigating||['reception','course','show'].includes(state.experience)?'visible':'hidden');
+    feedback.attribute(target,'visibility',state.experience==='mission'&&tutorial.navigating||['reception','course','show'].includes(state.experience)||state.experience==='challenge'&&state.timedChallenge.phase!=='complete'?'visible':'hidden');
     feedback.property(element('hoist-toggle'),'hidden',!state.hoistAvailable||debug||state.experience==='show');
     feedback.attribute(element('hoist-toggle'),'aria-pressed',String(state.hoistContext));
     feedback.property(element('hoist-toggle'),'textContent',state.hoist.locked?'吊架支撑中':state.hoist.nearby?'吊机操作 · 已自动显示':state.hoistContext?'返回驾驶操作':'吊架操作 ↗');

@@ -42,3 +42,9 @@ body[data-experience=show] #lab-panel .debug-tabs{margin-top:0}
 @media(orientation:landscape) and (max-height:850px){
  .challenge-route{margin-block:6px}.challenge-controls{margin-top:7px}#show-program{margin-top:6px}#challenge-keys,#challenge-knowledge{margin-top:5px}#challenge-knowledge{padding-top:4px}
 }
+.challenge-result-actions{display:flex;gap:8px;margin-top:12px}.challenge-result-actions button{min-height:44px;flex:1;padding:8px}
+body[data-experience=challenge] #drive-message{display:none}
+body[data-experience=challenge] .challenge-route{flex-wrap:wrap;gap:5px}
+body[data-experience=challenge] .challenge-route span{flex:1 1 21%;font-size:clamp(10px,1.1vw,15px)}
+body[data-experience=challenge] #challenge-live{font-variant-numeric:tabular-nums}
+@media(max-width:600px){body[data-experience=challenge] .challenge-route span{flex-basis:28%}}

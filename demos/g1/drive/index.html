@@ -18,10 +18,10 @@
   <link rel="stylesheet" href="fall-feedback.css?v=2026-11-28-preview-2">
   <link rel="stylesheet" href="hoist.css?v=2026-11-28-preview-2">
   <link rel="stylesheet" href="reception.css?v=20261208-first-paint">
-  <link rel="stylesheet" href="challenges.css?v=2026-11-28-preview-2">
+  <link rel="stylesheet" href="challenges.css?v=20261223-g1-courtyard-2">
   <link rel="stylesheet" href="stage-transport.css?v=2026-11-28-preview-2">
   <link rel="stylesheet" href="../layout-b-shared.css?v=20261209">
-  <link rel="stylesheet" href="kiosk-b.css?v=20261209">
+  <link rel="stylesheet" href="kiosk-b.css?v=20261223-g1-courtyard-2">
   <link rel="stylesheet" href="../layout-b-responsive.css?v=20261208-b2">
 </head>
 <body data-g1-layout="pending">
@@ -70,7 +70,7 @@
           <div class="shortcut-group mode-shortcut-group"><h4><i id="mode-modifier-label">LT / RT</i> 切换状态 <small>先停稳，再切换</small></h4><div id="mode-cards" class="mode-cards" role="group" aria-label="当前设备的状态切换与调试入口"></div></div>
           <p class="mode-shortcuts" id="mode-shortcuts">B 单独按为暂停，A 开始 / 继续。</p>
           </section></div>
-          <section id="challenge-panel" aria-label="驾驶考场与舞台任务" hidden>
+          <section id="challenge-panel" aria-label="驾驶课程与两分钟挑战" hidden>
             <div class="challenge-heading"><div><p id="challenge-eyebrow" class="eyebrow">DRIVING ACADEMY / 平地驾驶考场</p><h2 id="challenge-title">驶出展厅，到考场报到</h2></div><div class="challenge-heading-tools"><select id="course-level" aria-label="考场档位，切换将重开本局"><option value="practice">练习</option><option value="exam">考核</option><option value="advanced">进阶考核</option></select><output id="challenge-step">01 / 06</output></div></div>
             <div id="challenge-route" class="challenge-route" aria-label="挑战进度"></div>
             <p id="challenge-description" aria-live="polite"></p>
@@ -78,7 +78,7 @@
             <div id="challenge-controls" class="challenge-controls"><div class="challenge-driving"><b>左杆移动 · 右杆转向</b><div id="challenge-directions"><button data-hold="forward" aria-label="挑战前进">↑</button><button data-hold="back" aria-label="挑战后退">↓</button><button data-hold="left" aria-label="挑战左移">←</button><button data-hold="right" aria-label="挑战右移">→</button><button data-hold="turn-left" aria-label="挑战左转">↶</button><button data-hold="turn-right" aria-label="挑战右转">↷</button></div><button id="challenge-speed">低速 · 点此切高速</button></div><div class="challenge-actions"><button id="challenge-primary" class="primary">恢复行走</button><button id="challenge-hint">看操作提示</button></div></div>
             <div id="show-program" hidden><b>本场节目 · 手柄按 RB + 对应彩色键，触屏直接点击</b><div class="show-program-buttons"><button id="show-action-0">A</button><button id="show-action-1">B</button><button id="show-action-2">X</button></div></div>
             <p id="challenge-hint-copy" hidden></p><p id="challenge-keys"></p>
-            <div id="challenge-result" hidden><div class="challenge-result-heading"><div><span id="challenge-stars">★★★</span><b id="challenge-result-copy"></b></div><strong><output id="challenge-score">100</output><small> / 100</small></strong></div><p id="challenge-breakdown"></p><div class="round-review"><p id="challenge-review-metrics"></p><p id="challenge-review-impacts"></p><p id="challenge-review-next"></p></div></div>
+            <div id="challenge-result" hidden><div class="challenge-result-heading"><div><span id="challenge-stars">★★★</span><b id="challenge-result-copy"></b></div><strong><output id="challenge-score">100</output><small> / 100</small></strong></div><p id="challenge-breakdown"></p><div class="challenge-result-actions"><button id="challenge-retry" class="primary">再来一局</button><button id="challenge-select-other">返回课程</button></div><div class="round-review"><p id="challenge-review-metrics"></p><p id="challenge-review-impacts"></p><p id="challenge-review-next"></p></div></div>
             <p id="challenge-knowledge"></p>
           </section>
           <section id="lab-panel" class="lab-panel" aria-label="吊架调试与舞蹈键位" hidden>
@@ -136,7 +136,7 @@
   </main>
   <button id="fullscreen-reenter" hidden>返回全屏 ↗</button>
   <div id="fall-feedback" aria-hidden="true"></div>
-  <script src="app.js?v=20261208-first-paint" defer></script>
-  <script src="kiosk-b.js?v=20261208-first-paint" defer onerror="document.getElementById('g1-layout-status').textContent='界面加载失败，请刷新页面重试。'"></script>
+  <script src="app.js?v=20261223-g1-courtyard-2" defer></script>
+  <script src="kiosk-b.js?v=20261223-g1-courtyard-2" defer onerror="document.getElementById('g1-layout-status').textContent='界面加载失败，请刷新页面重试。'"></script>
 </body>
 </html>

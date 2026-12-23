@@ -121,16 +121,16 @@ export class DriveScene {
   resize():void{
     this.dirty=true;
     const width=Math.max(1,this.host.clientWidth),height=Math.max(1,this.host.clientHeight);
-    this.camera.aspect=width/height;this.camera.updateProjectionMatrix();
+    this.camera.aspect=width/height;this.camera.updateProjectionMatrix();if(this.explicitOverview)this.toggleCamera(true);
     this.renderer.setPixelRatio(this.budget.resize(width,height,devicePixelRatio));this.renderer.setSize(width,height);
   }
   toggleCamera(value=!this.overview,reframe=true):void{
     this.clearOrbitDamping();
     this.explicitOverview=value;this.overview=value;this.controls.enabled=value;
     if(value&&reframe){
-      const room=DRIVE_CONFIG.room,x=(room.minX+room.maxX)/2,z=(room.minZ+room.maxZ)/2;
-      const distance=Math.max((room.maxX-room.minX)/this.camera.aspect,room.maxZ-room.minZ)*1.4;
-      this.controls.target.set(x,.2,z);this.camera.position.set(x+distance*.18,distance*.83,z+distance*.76);
+      const room=DRIVE_CONFIG.room,x=(room.minX+room.maxX)/2,z=9.95;
+      const distance=Math.max(32.5/this.camera.aspect,24.5);
+      this.controls.target.set(x,.2,z);this.camera.position.set(x+distance*.16,distance*.76,z+distance*.87);
     }
     else this.controls.target.copy(this.focus);
     this.controls.update();
@@ -154,13 +154,16 @@ export class DriveScene {
       this.rig?.joints.get(state.lab.spec.joint)?.node.getWorldPosition(this.debugMarker.position);
       (this.debugMarker.material as THREE.MeshBasicMaterial).color.setHex(state.lab.completed.has(state.lab.selected)?0x3e9e72:0xd1aa4c);
     }
-    if(state.running&&!state.paused)this.time+=dt;
+    if(state.running&&!state.paused&&!state.roundComplete)this.time+=dt;
     const groundMarker=state.experience==='mission'&&state.stage==='turn'?TUTORIAL_ROUTE.arrival:state.target;
     this.marker.position.x=groundMarker.x;this.marker.position.z=groundMarker.z;
     const hoistNavigating=state.hoistContext&&!state.hoist.locked;
     const receptionNavigating=state.experience==='reception'&&state.reception.step!=='complete';
-    const challengeNavigating=state.experience==='course'&&state.course.step!=='complete'||state.experience==='show'&&state.show.step!=='complete';
+    const challengeNavigating=state.experience==='course'&&state.course.step!=='complete'||state.experience==='show'&&state.show.step!=='complete'||state.experience==='challenge'&&state.timedChallenge.phase==='running';
     const navigating=state.experience==='mission'&&state.tutorial.navigating||hoistNavigating||receptionNavigating||challengeNavigating;
+    // Course and stage challenges use the same acceptance circle as the other
+    // navigation modes. Keep it on the ground so the active waypoint remains
+    // legible while reusing the existing marker geometry.
     this.marker.visible=navigating&&!hoistNavigating&&!receptionNavigating&&!challengeNavigating;
     if(this.marker.visible){
       // The inner edge is the actual acceptance radius, not an unrelated visual circle.
@@ -194,6 +197,7 @@ export class DriveScene {
     this.shadow.position.set(state.x,state.supportHeight+.002,state.z);this.shadow.rotation.z=-state.yaw;this.shadow.visible=!state.stageTransport.carrying;
     const bodyCenter=state.body==='fallen'?.27:state.body==='falling'?.72-.4*state.bodyProgress:state.body==='recovering'?.27+.45*state.bodyProgress:.72;
     const focusY=state.hoistContext?1:state.gesture==='backflip'?1.02:bodyCenter;
+
     this.focus.set(state.x,focusY+state.supportHeight,state.z);
     if(navigating){const lead=Math.min(.22,.8/Math.max(.01,state.targetDistance));this.focus.x+=(destination.x-state.x)*lead;this.focus.z+=(destination.z-state.z)*lead;}
     if(this.overview&&!this.explicitOverview&&!this.orbitPointers.size&&state.running&&!state.paused&&(driving||state.speed>.018||Math.abs(state.angular)>.065||Math.abs(look)>.05))this.toggleCamera(false);
@@ -206,7 +210,7 @@ export class DriveScene {
       this.controls.target.lerp(this.focus,1-Math.exp(-dt/.14));
       this.camera.lookAt(this.controls.target);
     }else this.controls.update();
-    this.campus.update(state,this.camera);
+    this.campus.update(state,this.camera.position);
     return completed;
   }
   render(dt:number,active:boolean):void{

@@ -183,3 +183,43 @@ body.kb-drive .lab-meters>div{background:rgba(255,255,255,.75);border:2px solid 
 body.kb-drive .lab-meters output{font-size:38px;color:var(--ink);font-family:var(--num)}
 body.kb-drive #loading b{font-size:32px}body.kb-drive #loading small{font-size:24px}
 @media(max-height:1850px){body.kb-drive .stage{flex-basis:800px;height:800px}}
+/* The timed round uses the normal course shell and a single row of driving keys. */
+body.kb-drive[data-experience=challenge] :is(.kb-drive-knowledge,.round-review,#challenge-knowledge,#challenge-keys),
+body.kb-drive[data-experience=challenge] #challenge-primary:disabled{display:none}
+body.kb-drive[data-experience=challenge] #challenge-step{font-size:clamp(14px,1.9vw,24px);font-weight:700;color:#245c47}
+body.kb-drive[data-experience=challenge] .challenge-controls{grid-template-columns:minmax(0,3fr) minmax(120px,1fr);gap:14px}
+body.kb-drive[data-experience=challenge] #challenge-directions{grid-template-columns:repeat(6,minmax(0,1fr))}
+body.kb-drive[data-experience=challenge] .challenge-actions{display:grid;grid-template-columns:1fr}
+body.kb-drive[data-experience=challenge] .challenge-result-heading strong{font-size:48px}
+body.kb-drive[data-experience=challenge] #challenge-live{font-size:clamp(16px,2.7vw,32px);font-weight:800}
+body.kb-drive[data-experience=challenge] #challenge-panel .challenge-route{margin:9px 0}
+body.kb-drive[data-experience=challenge] #challenge-panel .challenge-route span{flex:1 1 20%}
+@media(orientation:portrait){
+  body.kb-drive[data-experience=challenge] .stage{height:clamp(245px,39vh,650px)!important;flex-basis:clamp(245px,39vh,650px)!important}
+  body.kb-drive[data-experience=challenge] #challenge-panel{--task-font:clamp(16px,2.1vw,24px);--task-small:clamp(14px,1.9vw,21px)}
+  body.kb-drive[data-experience=challenge] #challenge-panel .challenge-route span{font-size:clamp(14px,1.9vw,22px)}
+  body.kb-drive[data-experience=challenge] #challenge-panel #challenge-directions button{min-height:clamp(52px,5.3vh,96px);font-size:32px}
+  body.kb-drive[data-experience=challenge] #challenge-panel :is(#challenge-speed,.challenge-actions button,.challenge-result-actions button){min-height:clamp(44px,3.8vh,72px);font-size:clamp(16px,2vw,23px)}
+}
+@media(max-width:600px){
+  body.kb-drive[data-experience=challenge] .stage{height:clamp(210px,30vh,280px)!important;flex-basis:clamp(210px,30vh,280px)!important}
+  body.kb-drive[data-experience=challenge] #challenge-panel{--task-font:13px;--task-small:12px;padding:6px!important}
+  body.kb-drive[data-experience=challenge] #challenge-panel .eyebrow{display:none}
+  body.kb-drive[data-experience=challenge] #challenge-panel h2{font-size:18px;margin:0}
+  body.kb-drive[data-experience=challenge] #challenge-panel .challenge-route{margin:4px 0;gap:3px}
+  body.kb-drive[data-experience=challenge] #challenge-panel .challenge-route span{padding-bottom:3px;font-size:12px;flex-direction:row}
+  body.kb-drive[data-experience=challenge] .challenge-live{padding:5px 7px}
+  body.kb-drive[data-experience=challenge] #challenge-panel .challenge-controls{grid-template-columns:1fr;gap:5px;margin-top:6px}
+  body.kb-drive[data-experience=challenge] #challenge-panel #challenge-directions button{min-height:40px;font-size:19px;padding:0}
+  body.kb-drive[data-experience=challenge] #challenge-panel :is(#challenge-speed,.challenge-actions button,.challenge-result-actions button){min-height:35px;padding:4px;font-size:13px}
+  body.kb-drive[data-experience=challenge] .challenge-actions{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+}
+
+/* Keep the full yard and parking bays unobstructed in overview. */
+body.kb-drive[data-overview=true] .stage-bottom,body.kb-drive[data-overview=true] .kb-connection{display:none}
+body.kb-drive[data-overview=true] .stage .kb-start{left:12px;bottom:12px;transform:none;min-width:0;min-height:42px;padding:8px 15px;font-size:16px}
+body.kb-drive[data-overview=true] .kb-start span{display:none}
+body.kb-drive[data-overview=true] .stage-top{height:auto;min-height:0;top:10px;right:10px}
+body.kb-drive[data-overview=true] .stage-top button{height:auto;min-height:40px;padding:7px 14px;font-size:16px}
+body.kb-drive[data-overview=true] .stage-top kbd{font-size:15px}
+body.kb-drive:not([data-experience=challenge]) .challenge-result-actions{display:none}

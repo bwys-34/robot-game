@@ -9,9 +9,11 @@ import {DriveCourse} from './drive-course';
 import {DriveShow} from './drive-show';
 import {DriveStageTransport,STAGE_CONFIG} from './drive-stage';
 import {isBodyClip} from './drive-body-motion';
+import {DriveTimedChallenge} from './drive-timed-challenge';
+import type {DriveChallengeId} from './drive-challenge-config';
 export type DriveStage=TutorialStep;
 export type DriveGesture=DriveActionId;
-export type DriveExperience='free'|'mission'|'reception'|'course'|'show';
+export type DriveExperience='free'|'mission'|'reception'|'course'|'show'|'challenge';
 export interface DriveImpact {readonly x:number;readonly z:number;readonly obstacle:string;readonly step:string;}
 export const angleDifference=(a:number,b:number):number=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 export class DriveState {
@@ -37,6 +39,8 @@ export class DriveState {
   }
   readonly course=new DriveCourse();
   readonly show=new DriveShow();
+  timedChallenge=new DriveTimedChallenge('two-minute-driving');
+  challengeId:DriveChallengeId='two-minute-driving';
   readonly stageTransport=new DriveStageTransport();
   canceling=false;
   private cancelSeconds=0;
@@ -71,6 +75,7 @@ export class DriveState {
       case 'course':return this.course.step==='complete';
       case 'show':return this.show.step==='complete';
       case 'reception':return this.reception.step==='complete';
+      case 'challenge':return this.timedChallenge.phase==='complete';
       default:return false;
     }
   }
@@ -98,13 +103,20 @@ export class DriveState {
     return this.stageTransport.onstage?obstacles.filter(o=>o.id!=='舞台台阶'):obstacles;
   }
   experience:DriveExperience;
-  constructor(options:{obstacles?:readonly DriveObstacle[];experience?:DriveExperience;receptionRandom?:()=>number}={}){this.reception=new DriveReception(options.receptionRandom);this.obstacles=options.obstacles??DRIVE_CONFIG.obstacles;this.hoistObstacles=[...this.obstacles,...HOIST_CONFIG.posts];this.receptionObstacles=[...this.obstacles.filter(o=>o.id!=='游客位置'),RECEPTION_CONFIG.obstacle];this.experience=options.experience??'mission';}
+  constructor(options:{obstacles?:readonly DriveObstacle[];experience?:DriveExperience;receptionRandom?:()=>number}={}){this.reception=new DriveReception(options.receptionRandom);this.obstacles=options.obstacles??DRIVE_CONFIG.obstacles;this.hoistObstacles=[...this.obstacles,...HOIST_CONFIG.posts];this.receptionObstacles=[...this.obstacles.filter(o=>o.id!=='游客位置'),RECEPTION_CONFIG.obstacle];this.experience=options.experience??'mission';if(this.experience==='challenge')this.setChallenge(this.challengeId);}
+  setChallenge(id:DriveChallengeId):void{
+    this.reset();this.challengeId=id;this.timedChallenge=new DriveTimedChallenge(id);this.experience='challenge';
+    this.x=this.timedChallenge.spawn.x;this.z=this.timedChallenge.spawn.z;this.yaw=this.timedChallenge.spawn.yaw;
+    this.suspend(`挑战准备好了 · ${this.timedChallenge.title} · 按 A 开始。`);
+  }
   setExperience(experience:DriveExperience):void{
     if(experience===this.experience)return;
+    if(experience==='challenge'){this.setChallenge(this.challengeId);return;}
     this.reset();this.experience=experience;
+    this.x=DRIVE_CONFIG.spawn.x;this.z=DRIVE_CONFIG.spawn.z;this.yaw=DRIVE_CONFIG.spawn.yaw;
     this.suspend(experience==='course'?'驾考场准备好了 · 按 A 开始，沿路标前往室外起点。':experience==='show'?'舞台挑战准备好了 · 按 A 开始，先到实验室挂接吊带。':experience==='reception'?'接待挑战准备好了 · 按 A 开始，先看游客需求和小地图。':experience==='mission'?'操作入门准备好了 · 按 A 开始，先驾驶到 A 点并停稳。':'自由体验 · 按 A 开始，先试试移动与 LB / RB 组合键。');
   }
-  get target():{x:number;z:number;radius:number}{return this.hoistContext?HOIST_CONFIG:this.experience==='course'?this.course.target:this.experience==='show'?this.show.target:this.experience==='reception'?this.reception.target:this.experience==='mission'?this.tutorial.target:this.stageContext?(this.stageTransport.onstage?STAGE_CONFIG.exit:STAGE_CONFIG.pickup):DRIVE_CONFIG.welcome;}
+  get target():{x:number;z:number;radius:number}{return this.hoistContext?HOIST_CONFIG:this.experience==='challenge'?this.timedChallenge.target:this.experience==='course'?this.course.target:this.experience==='show'?this.show.target:this.experience==='reception'?this.reception.target:this.experience==='mission'?this.tutorial.target:this.stageContext?(this.stageTransport.onstage?STAGE_CONFIG.exit:STAGE_CONFIG.pickup):DRIVE_CONFIG.welcome;}
   get targetDistance():number{return Math.hypot(this.x-this.target.x,this.z-this.target.z);}
   get facingError():number {
     const point=DRIVE_CONFIG.visitor;
@@ -112,18 +124,19 @@ export class DriveState {
   }
   start():void {
     this.running=true;this.paused=false;
+    if(this.experience==='challenge'){this.timedChallenge.start();this.message=`${this.timedChallenge.title} · ${this.timedChallenge.copy}`;return;}
     if(passiveMode(this.mode)&&this.mode!=='debug'&&this.body==='upright'&&!this.hoist.supported)this.beginFall();
     if(this.hoistContext){this.message=this.hoist.supported?'吊带支撑有效 · 可切阻尼 / 零力矩，恢复站立后按 A 解挂。':'驶入 H 圈并停稳 · 按 A 确认挂接；只进入圈内没有保护。';return;}
     this.message=this.mode==='locomotion'?(this.experience==='course'?'驾考开始 · 六柱绕行、窄道、直角弯、侧移与精准停靠；不比速度。':this.experience==='show'?'舞台挑战开始 · 先到实验室挂接、编排三段节目，再登台表演。':this.experience==='reception'?'接待挑战开始 · 观察游客需求，自选路线。':this.experience==='free'?'自由驾驶开始了 · 左杆移动，右杆转身；站稳后试试 RB + 彩色键。':'跟随下方入门提示操作；每完成一步，会自动点亮下一步。'):DRIVE_MODES.find(m=>m.id===this.mode)!.copy;
   }
-  suspend(message='已暂停 · 点击继续后再操控'):void {this.paused=true;this.stop();this.course.suspend();this.show.suspend('pause');this.message=message;}
+  suspend(message='已暂停 · 点击继续后再操控'):void {this.paused=true;this.stop();this.timedChallenge.pause();this.course.suspend();this.show.suspend('pause');this.message=message;}
   stop():void {this.vx=this.vz=this.angular=this.speed=0;}
   setMode(mode:DriveMode):void {
     if(this.stageTransport.carrying){this.message='人工搬运中 · 落脚后再切换模式。';return;}
     if(this.canceling){this.message='正在结束表演 · 收势站稳后再切模式。';return;}
     if(!DRIVE_MODES.some(m=>m.id===mode)||(mode===this.mode&&!(this.body==='recovering'&&passiveMode(mode))))return;
     if(this.experience==='reception'&&mode==='debug'){this.message='这一关先完成接待 · 吊架与舞蹈键位可在自由体验中探索。';return;}
-    if(this.experience==='course'&&mode==='debug'){this.message='驾考中先完成路线 · 吊架调试可在自由体验或舞台挑战中探索。';return;}
+    if((this.experience==='course'||this.experience==='challenge')&&mode==='debug'){this.message='驾考中先完成路线 · 吊架调试可在自由体验或舞台挑战中探索。';return;}
     if(this.hoistAvailable){
       if(this.hoist.phase==='attaching'||this.hoist.phase==='releasing'){this.message='正在调整吊带 · 完成后再切换模式。';return;}
       if(this.hoist.supported&&['locomotion','performance'].includes(mode)){this.message='吊带已连接 · 先恢复站立并按 A 解挂，再驾驶或表演。';return;}
@@ -171,14 +184,18 @@ export class DriveState {
     this.x=DRIVE_CONFIG.spawn.x;this.z=DRIVE_CONFIG.spawn.z;this.yaw=DRIVE_CONFIG.spawn.yaw;this.stop();
     this.stopStudentWork();
     this.distance=this.seconds=this.arriveHold=this.score=this.stars=this.touches=0;this.tutorial.reset();this.reception.reset();this.course.reset();this.show.reset();this.gesture=null;this.contact='';this.running=false;this.paused=false;this.contactBefore=false;
+    this.timedChallenge.reset();
+    if(this.experience==='challenge'){
+      this.x=this.timedChallenge.spawn.x;this.z=this.timedChallenge.spawn.z;this.yaw=this.timedChallenge.spawn.yaw;
+    }
     this.impactCount=this.impacts.length=0;
-    this.message=this.experience==='course'?'新的驾考准备好了 · 绕柱、穿窄道、过直角弯，侧移后正向停靠。':this.experience==='show'?'新的舞台挑战准备好了 · 挂接编排、沿路登台、完整表演。':this.experience==='reception'?'新的接待挑战准备好了 · 根据游客需求完成接待。':this.experience==='free'?'自由体验准备好了 · 先试试移动与 LB / RB 组合键。':'新的操作入门准备好了。';
+    this.message=this.experience==='challenge'?'两分钟挑战准备好了。':this.experience==='course'?'新的驾考准备好了 · 绕柱、穿窄道、过直角弯，侧移后正向停靠。':this.experience==='show'?'新的舞台挑战准备好了 · 挂接编排、沿路登台、完整表演。':this.experience==='reception'?'新的接待挑战准备好了 · 根据游客需求完成接待。':this.experience==='free'?'自由体验准备好了 · 先试试移动与 LB / RB 组合键。':'新的操作入门准备好了。';
     this.mode='locomotion';this.selectedAction='wave';this.needsNeutral=false;
     this.lab.reset();this.hoist.reset();this.hoistConsole=false;this.debugTab='joints';this.stopPreview();
     this.body='upright';this.bodyProgress=0;this.falls=0;this.speedMode='slow';this.stepping=false;
     this.fallCause='mode';this.impactX=this.impactZ=0;this.recoil=null;
   }
-  update(delta:number,command:DriveCommand):void {
+  update(delta:number,command:DriveCommand,clockDelta=delta):void {
     if(!Number.isFinite(delta)||delta<=0||![command.forward,command.strafe,command.turn,command.look].every(Number.isFinite))return;
     if(this.hoistAvailable){
       const event=this.hoist.update(delta,this,command);
@@ -199,11 +216,14 @@ export class DriveState {
       this.message=this.stageTransport.onstage?'已搬上舞台 · 当前仍锁定站立，切行走或动作表演后接管。':'已搬下舞台 · 松开摇杆，再切回行走。';
     }
     if(this.running&&!this.paused&&!this.roundComplete)this.seconds+=Math.min(delta,.1);
+    if(this.experience==='challenge'){this.timedChallenge.update(clockDelta,this);this.seconds=this.timedChallenge.elapsed;}
     this.tutorial.update(Math.min(.1,delta),this);
     this.reception.update(delta,this);this.course.update(delta,this);this.show.update(delta,this);this.updateScore();
+    if(this.experience==='challenge'&&this.timedChallenge.phase==='complete'){this.stop();this.message=`${this.timedChallenge.title}结束 · ${this.timedChallenge.score} 分`;}
   }
   private updateState(delta:number,command:DriveCommand):void {
     if(!Number.isFinite(delta)||delta<=0||![command.forward,command.strafe,command.turn,command.look].every(Number.isFinite))return;
+    if(this.experience==='challenge'&&this.timedChallenge.phase==='complete'){this.stop();return;}
     if(command.stop&&this.running){this.suspend('网页已暂停 · 松开 B，按 A 继续；松开按键与摇杆后再出发。');return;}
     if(command.mode){this.setMode(command.mode);return;}
     if(command.cycleMode){const modes:DriveMode[]=['locomotion','stand','performance'];this.setMode(modes[(modes.indexOf(this.mode)+1)%modes.length]);return;}
@@ -212,6 +232,7 @@ export class DriveState {
     if(command.pause&&this.running){if(this.paused)this.start();else this.suspend();return;}
     if(command.toggleStand&&this.paused&&this.running){this.start();return;}
     if(!this.running||this.paused)return;
+    if(this.experience==='challenge'&&this.timedChallenge.phase!=='running'){this.stop();return;}
     if(command.cancelAction){
       if(this.debugPreview){this.stopPreview();this.message='已结束预览 · 保持吊挂调试。';return;}
       if(this.gesture&&!this.canceling){this.canceling=true;this.cancelSeconds=isBodyClip(this.gesture)?-1:.65;this.stop();this.show.suspend();this.reception.cancelAction();this.message='正在结束表演 · 平滑收势，恢复站立。';}
@@ -337,8 +358,8 @@ export class DriveState {
     this.message='已结束表演，恢复站立 · 当前片段未完成，挑战中请重新表演。';
   }
   private updateScore():void{
-    const challenge=this.experience==='course'?this.course:this.experience==='show'?this.show:this.experience==='reception'?this.reception:null;
+    const challenge=this.experience==='challenge'?this.timedChallenge:this.experience==='course'?this.course:this.experience==='show'?this.show:this.experience==='reception'?this.reception:null;
     this.score=challenge?challenge.score:this.experience==='mission'?this.tutorial.score:0;
-    this.stars=challenge?(challenge.step==='complete'?this.score>=85?3:this.score>=65?2:1:0):this.experience==='mission'&&this.stage==='complete'?3:0;
+    this.stars=challenge?(this.roundComplete?this.score>=85?3:this.score>=65?2:1:0):this.experience==='mission'&&this.stage==='complete'?3:0;
   }
 }

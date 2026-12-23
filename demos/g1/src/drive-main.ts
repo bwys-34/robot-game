@@ -9,12 +9,18 @@ import {normalizeDrivePad,type DrivePadProfile} from './drive-pad-layout';
 import {DriveAudio,type DriveAudioStatus,type DriveAudioSettings} from './drive-audio';
 import {DriveFallHaptics,hapticCapability} from './drive-haptics';
 import {COURSE_LEVELS,type CourseLevel} from './drive-course';
+import {DRIVE_CHALLENGES,type DriveChallengeId} from './drive-challenge-config';
 
 let layout:DrivePadProfile='standard';try{if(localStorage.getItem('g1-drive-layout-v1')==='exhibition-android')layout='exhibition-android';}catch{}
 let bindingStorage:Storage|undefined;try{bindingStorage=localStorage;}catch{}
 const bindings=new DriveBindings(bindingStorage);
-const state=new DriveState({experience:new URLSearchParams(location.search).get('experience')==='reception'?'reception':'free'}),input=new DriveInput(undefined,layout,b=>bindings.actionAt(b)),activation=new DriveActivationInput(layout),panel=new DrivePanel(bindings);
+const params=new URLSearchParams(location.search);
+const requestedChallenge=params.get('challenge');
+const initialChallenge=requestedChallenge&&Object.prototype.hasOwnProperty.call(DRIVE_CHALLENGES,requestedChallenge)?requestedChallenge as DriveChallengeId:null;
+const initialExperience=params.get('experience')==='reception'?'reception':'free';
+const state=new DriveState({experience:initialChallenge?'free':initialExperience}),input=new DriveInput(undefined,layout,b=>bindings.actionAt(b)),activation=new DriveActivationInput(layout),panel=new DrivePanel(bindings);
 document.querySelector('.stage')!.append(document.querySelector('.map-card')!);
+if(initialChallenge)state.setChallenge(initialChallenge);
 const audio=new DriveAudio(updateAudioButton);
 document.addEventListener('g1-audio-settings',event=>audio.configure((event as CustomEvent<Partial<DriveAudioSettings>>).detail));
 document.addEventListener('g1-audio-preview',event=>{const cue=(event as CustomEvent<string>).detail;if(['ready','warning','mode','footstep'].includes(cue))void audio.preview(cue as 'ready'|'warning'|'mode'|'footstep');});
@@ -97,10 +103,16 @@ function pause(){
 element('drive-start').addEventListener('click',start);element('drive-pause').addEventListener('click',pause);
 for(const button of document.querySelectorAll<HTMLButtonElement>('button[data-experience]'))button.addEventListener('click',()=>{
   const next=button.dataset.experience as DriveExperience;if(next===state.experience)return;
-  suspend();state.setExperience(next);scene?.reset();
+  suspend();state.setExperience(next);scene?.reset();updateCameraLabel();
   if(next==='reception'&&source==='pad'&&!pads().length)chooseSource('manual');
   copy=state.message;render();
 });
+document.addEventListener('g1-challenge-select',event=>{
+  const id=(event as CustomEvent<DriveChallengeId>).detail;if(!Object.prototype.hasOwnProperty.call(DRIVE_CHALLENGES,id))return;
+  suspend('挑战已切换 · 点击开始');state.setChallenge(id);scene?.reset();updateCameraLabel();copy=state.message;render();
+});
+document.addEventListener('g1-challenge-retry',()=>{suspend('挑战重新开始 · 点击开始');state.reset();scene?.reset();updateCameraLabel();copy=state.message;render();});
+document.addEventListener('g1-challenge-menu',()=>{element('kb-courses').click();});
 element('drive-reset').addEventListener('click',()=>{
   suspend('任务已重置 · 按 A 或点击开始接待');state.reset();scene?.reset();render();
 });
@@ -120,7 +132,7 @@ element('pad-layout').addEventListener('change',event=>{
 });
 element('camera-toggle').addEventListener('click',()=>{scene?.toggleCamera();updateCameraLabel();});
 element('retry').addEventListener('click',()=>location.reload());
-function updateCameraLabel(){const button=element('camera-toggle'),value=String(Boolean(scene?.overview)),debug=String(state.mode==='debug');if(button.dataset.overview===value&&button.dataset.lab===debug)return;button.dataset.overview=value;button.dataset.lab=debug;button.innerHTML=(scene?.overview?'返回跟随':'切换全景')+(state.mode==='debug'?'':' <kbd>Y</kbd>');}
+function updateCameraLabel(){const button=element('camera-toggle'),value=String(Boolean(scene?.overview)),debug=String(state.mode==='debug');if(button.dataset.overview===value&&button.dataset.lab===debug)return;document.body.dataset.overview=value;button.dataset.overview=value;button.dataset.lab=debug;button.innerHTML=(scene?.overview?'返回跟随':'切换全景')+(state.mode==='debug'?'':' <kbd>Y</kbd>');}
 async function fullscreen(){
   try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}
   catch{copy='浏览器未允许全屏，可使用浏览器菜单进入全屏。';render();}
@@ -150,7 +162,8 @@ function refreshDevices(available:Gamepad[]){
 function tick(now:number){
   requestAnimationFrame(tick);
   if(last&&now-last<1000/61)return;
-  const dt=last?Math.min(.1,(now-last)/1000):1/60;last=now;
+  const clockDelta=last?Math.max(0,(now-last)/1000):1/60;
+  const dt=Math.min(.1,clockDelta);last=now;
   if(document.hidden)return;
   const available=pads();uiElapsed+=dt;if(uiElapsed>=.1)refreshDevices(available);
   const chosen=available.find(p=>String(p.index)===selected)??available.find(p=>DriveInput.supported(p))??available[0];
@@ -198,7 +211,7 @@ function tick(now:number){
   }
   if(command.stop&&waiting){suspend('已取消等待');command={...EMPTY_DRIVE_COMMAND};}
   if(command.camera){scene?.toggleCamera();updateCameraLabel();}
-  state.update(dt,command);
+  state.update(dt,command,clockDelta);
   haptics.update(state,chosen,source==='pad'&&input.active);
   if(state.paused&&inputStatus==='ready')inputStatus='paused';
   else if(!state.paused&&state.running&&(source==='manual'||input.active)&&inputStatus==='paused')inputStatus='ready';
@@ -210,7 +223,9 @@ async function init(){
   try{
     scene=new DriveScene(element('drive-viewer'));
     scene.renderer.domElement.addEventListener('webglcontextlost',event=>{event.preventDefault();suspend('画面连接中断 · 请重新加载页面');loaded=false;element('loading-copy').textContent='画面需要重新加载';element('loading').hidden=false;element('retry').hidden=false;render();});
-    await scene.load();scene.update(1/60,state,0);scene.render(1/60,false);
+    await scene.load();
+    if(params.get('view')==='courtyard'){scene.toggleCamera(true);updateCameraLabel();}
+    scene.update(1/60,state,0);scene.render(1/60,false);
     loaded=true;
     if(state.experience==='reception'&&!pads().length)chooseSource('manual');
     element('loading').hidden=true;document.body.dataset.ready='true';render();requestAnimationFrame(tick);

@@ -1,7 +1,7 @@
 import type {DriveActionId} from './drive-actions';
 import type {DebugJointId} from './drive-debug-lab';
 import {STAGE_OBSTACLES} from './drive-stage';
-import {TRAINING_OBSTACLES} from './drive-training-layout';
+import {TRAINING_OBSTACLES,yardPosts} from './drive-training-layout';
 export const DRIVE_LT_HOLD_MS=2000;
 export type DriveMode='locomotion'|'stand'|'damp'|'zero'|'performance'|'debug';
 export type DriveSpeed='slow'|'fast';
@@ -38,7 +38,7 @@ export const DRIVE_COURT_OBSTACLES:readonly DriveObstacle[]=[
   {id:'庭院隔墙',x:-3.8,z:2.72,width:2.65,depth:.16},
   {id:'庭院隔墙',x:1.15,z:2.72,width:4.45,depth:.16},
   {id:'庭院隔墙',x:8,z:2.72,width:1.2,depth:.16},
-  ...TRAINING_OBSTACLES,
+  ...TRAINING_OBSTACLES,...yardPosts,
   {id:'舞台背景',x:4.1,z:10.15,width:4.4,depth:.22},
   {id:'观众座椅',x:4.05,z:5.15,width:.8,depth:.65},
   {id:'观众座椅',x:7.75,z:5.15,width:.8,depth:.65},
