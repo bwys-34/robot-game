@@ -594,5 +594,3 @@ G1 源码变更后在 `demos/g1/` 执行 `npm run build` 并更新 `app.js`；�
 - 曾遇到 GitHub 连接超时；用户开启加速器后推送成功。若再遇到超时，先检查网络，不将它当作代码或构建失败。
 - `assets/g1-sample.blend` 是本地 Blender 编辑工程，不随网页发布；网页模型使用 GLB。`work/`、`.playwright-mcp/` 和已有未跟踪研究/计划资料不自动纳入发布，也不因清理工作区而删除。
 - 补充设备或现场验证结果时，记录日期、来源和结论，优先更新本文；实现细节更新到 G1 README，保持阅读入口有效。
-## 2026-12-30 旧地图驾驶页独立入口
-按用户要求，将地图更新前的 G1 驾驶页面独立发布到 `demos/g1/drive-before-map/`，来源为 `release/stable-before-g1-courtyard-2026-12-23`（提交 `ac53c5b`）。线上地址为 `https://bwys-34.github.io/robot-game/demos/g1/drive-before-map/`。现有 `demos/g1/drive/` 继续使用当前地图。上线以 Pages 部署成功和新入口线上资源核验为准。
