@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#edf2ec"><title>杭州机器人学校 · G1 驾驶体验</title><link rel="icon" href="data:,">
+  <style>
+    body[data-g1-layout=pending] { background:#f3f2ea; overflow:hidden }
+    body[data-g1-layout=pending]>:not(#g1-layout-status) { visibility:hidden; opacity:0; pointer-events:none }
+    #g1-layout-status { display:none }
+    body[data-g1-layout=pending]>#g1-layout-status {
+      position:fixed; inset:0; margin:0; display:grid; place-items:center; color:#17231b;
+      font:600 clamp(16px,2vw,28px)/1.5 "Microsoft YaHei",system-ui,sans-serif;
+    }
+  </style>
+  <link rel="stylesheet" href="style.css?v=2026-11-28-preview-2">
+  <link rel="stylesheet" href="visitor-controls.css?v=2026-11-28-preview-2">
+  <link rel="stylesheet" href="tutorial.css?v=2026-11-28-preview-2">
+  <link rel="stylesheet" href="fall-feedback.css?v=2026-11-28-preview-2">
+  <link rel="stylesheet" href="hoist.css?v=2026-11-28-preview-2">
+  <link rel="stylesheet" href="reception.css?v=20261208-first-paint">
+  <link rel="stylesheet" href="challenges.css?v=2026-11-28-preview-2">
+  <link rel="stylesheet" href="stage-transport.css?v=2026-11-28-preview-2">
+  <link rel="stylesheet" href="../layout-b-shared.css?v=20261209">
+  <link rel="stylesheet" href="kiosk-b.css?v=20261209">
+  <link rel="stylesheet" href="../layout-b-responsive.css?v=20261208-b2">
+</head>
+<body data-g1-layout="pending">
+  <p id="g1-layout-status" role="status">正在准备 G1 界面…</p>
+  <header class="site-header"></header>
+  <main>
+    <div class="page-heading" hidden><div class="experience-switch" role="group" aria-label="选择玩法"><button data-experience="free" aria-pressed="true"><b>自由体验</b><small>驾驶 / 吊架 / 调试</small></button><button data-experience="mission" aria-pressed="false"><b>操作入门</b><small>一步一步，学会驾驶</small></button><button data-experience="reception" aria-pressed="false"><b>接待挑战</b><small>看需求 / 停靠 / 回应</small></button><button data-experience="course" aria-pressed="false"><b>驾驶考场</b><small>柱阵 / 窄道 / 停靠</small></button><button data-experience="show" aria-pressed="false"><b>舞台挑战</b><small>绕障 / 就位 / 演出</small></button></div><div class="session-pill"><i></i><span id="connection-label">手柄待连接</span></div></div>
+    <nav class="drive-modes" aria-label="驾驶模式"><div role="group" aria-label="选择模式"><button data-drive-mode="locomotion" aria-pressed="true"><span>01</span>行走</button><button data-drive-mode="stand" aria-pressed="false"><span>02</span>锁定站立</button><button data-drive-mode="damp" aria-pressed="false"><span>03</span>阻尼</button><button data-drive-mode="zero" aria-pressed="false"><span>04</span>零力矩</button><button data-drive-mode="performance" aria-pressed="false"><span>05</span>动作表演</button><button data-drive-mode="debug" aria-pressed="false"><span>06</span>调试实验</button></div><section class="mode-info" aria-live="polite" aria-atomic="true"><b id="mode-title">行走 · 主动保持平衡 · 摇杆驾驶</b><p id="mode-copy">左摇杆移动，右摇杆转身；松开摇杆后双脚站稳，可切换低速 / 高速。</p></section></nav>
+    <div class="drive-layout">
+      <section class="stage" aria-label="三维驾驶场景">
+        <div class="stage-top"><span><i class="robot-led" aria-hidden="true"></i> G1 EDU <small id="robot-state">行走</small></span><div><button id="haptic-toggle" type="button" aria-pressed="true" disabled title="摔机落地震动 0.8 秒">震动待接</button><button id="sound-toggle" type="button" aria-pressed="false" data-sound="off" title="点击开启落脚与操作提示音 · 网页合成示意">开启音效</button><button id="camera-toggle" type="button">切换全景 <kbd>Y</kbd></button><button id="fullscreen" type="button" aria-pressed="false">全屏 ↗</button></div></div>
+        <div id="drive-viewer" tabindex="0" aria-label="三维展厅，左摇杆移动，右摇杆转向"><div id="loading" role="status"><span class="loader"></span><b id="loading-copy">G1 正在准备接待…</b><small>载入模型与展厅</small><button id="retry" hidden>重新加载</button></div></div>
+        <div class="stage-bottom"><div><span class="tiny-label">SPEED</span><output id="speed">0.00</output><small>m/s</small><span id="motion-label">等待出发</span></div><div class="telemetry"><span>倒地 <b id="fall-count">0</b></span><span>行走 <b id="distance-travelled">0.0 m</b></span><span>用时 <b id="elapsed">00:00</b></span></div></div>
+      </section>
+      <aside class="dashboard">
+        <section class="mission-card" hidden>
+          <div class="mission-summary"><div class="mission-kicker"><span class="eyebrow">G1 · 操作入门</span><span id="mission-step">01 / 07</span></div>
+          <h2 id="mission-title">第一站 · 到 A 点报到</h2><p id="mission-description">驶入金色 A 圈，松开摇杆停稳约 1 秒。</p></div>
+          <div class="tutorial-controls"><div class="tutorial-key" id="tutorial-key">L 左摇杆</div><button id="tutorial-action" type="button" hidden>试一试 ↗</button><div class="tutorial-meter" role="progressbar" aria-label="当前步骤完成进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="tutorial-progress"></span></div><small id="arrival-progress">亲手操作，自动点亮下一步</small></div>
+          <div class="tutorial-learning"><div class="route"><span id="route-arrival" data-state="current"><b>01</b>移动</span><i></i><span id="route-greeting"><b>02</b>模式</span><i></i><span id="route-guide"><b>03</b>表演</span></div><p id="tutorial-knowledge">摇杆控制移动方向；松开后，机器人会减速站稳。</p></div>
+          <div id="drive-result" hidden><span id="result-stars">★★★</span><b>操作入门完成</b><strong id="result-score">100 <small>分</small></strong></div>
+          <div id="tutorial-review" class="round-review" hidden><p id="tutorial-review-metrics"></p><p id="tutorial-review-impacts"></p><p id="tutorial-review-next"></p></div>
+        </section>
+        <section class="controller-card">
+          <div class="control-heading"><h3>接过手柄，试一试</h3><button id="hoist-toggle" aria-pressed="false" aria-controls="hoist-panel">吊架操作 ↗</button><div class="source-switch" role="group" aria-label="操作方式"><button id="source-pad" aria-pressed="true">手柄</button><button id="source-manual" aria-pressed="false">键盘 / 触屏</button></div></div>
+          <p id="input-status" role="status">按 A 开始接待，松开按键与摇杆后接管。</p>
+          <div class="connection-row"><div id="device-controls"><select id="device-select" aria-label="选择手柄设备"><option value="">正在检查手柄…</option></select><select id="pad-layout" aria-label="手柄按键布局"><option value="standard">标准布局（电脑）</option><option value="exhibition-android">展厅安卓实测</option></select></div>
+          <div class="primary-actions"><button id="drive-start" class="primary" disabled>开始体验 <span>A</span></button><button id="drive-pause" disabled>暂停</button><button id="drive-reset" aria-label="重新开始任务">重来 ↺</button></div></div>
+          <div class="control-columns">
+          <section id="stage-transport-panel" aria-label="人工搬运上下舞台" hidden>
+            <span class="eyebrow">STAGE / 台前停靠</span><h3 id="stage-panel-title">台前停靠 · 人工搬运</h3>
+            <p id="stage-panel-copy"></p><output id="stage-panel-status" role="status"></output>
+            <div class="stage-carry-actions"><button id="stage-primary" class="primary">锁定站立</button><button id="stage-perform" hidden>恢复控制 · 动作表演</button></div>
+            <div id="stage-directions" aria-label="舞台区域方向键"><button data-hold="turn-left" aria-label="向左转身">↶</button><button data-hold="forward" aria-label="前进">↑</button><button data-hold="turn-right" aria-label="向右转身">↷</button><button data-hold="left" aria-label="左移">←</button><button data-hold="back" aria-label="后退">↓</button><button data-hold="right" aria-label="右移">→</button></div>
+            <small>网页模拟人工搬运 · 不代表真机搬运规程</small>
+          </section><div class="drive-operation">
+          <div class="stick-guide"><div><span class="stick-icon" aria-hidden="true">L</span><p><b id="left-stick-label">左摇杆 · 移动</b><small id="left-stick-copy">前进 / 后退 / 左右侧移</small></p></div><div><span class="stick-icon" aria-hidden="true">R</span><p><b id="right-stick-label">右摇杆 · 转向</b><small id="right-stick-copy">左右转身 / 上下调视角</small></p></div></div>
+          <div class="action-picker"><button id="action-prev" aria-label="上一个动作">‹</button><select id="action-select" aria-label="选择演示动作"></select><button id="action-next" aria-label="下一个动作">›</button><button id="action-menu-play" aria-label="播放所选动作" hidden>A ▶</button></div><p id="action-description">抬起右手，连续挥动前臂欢迎游客。</p>
+          <div class="gesture-buttons" id="normal-gestures"><button id="action-wave"><kbd id="wave-key" class="key-a">A</kbd><span id="selected-action-title">挥手招呼</span></button><button id="action-invite"><kbd id="invite-key" class="key-x">X</kbd><span>邀请指引</span></button><button id="emergency-stop"><kbd id="stop-key" class="key-b">B</kbd><span>网页暂停</span></button></div>
+          <section class="speed-control" aria-label="行走速度与操作方法"><div class="speed-heading"><b>行走速度 · 两档</b><output id="speed-status" role="status">当前：低速</output></div><div class="speed-options" role="group" aria-label="选择固定速度档"><button data-drive-speed="slow" aria-pressed="true" disabled><b>低速</b><small>点击切换</small></button><button data-drive-speed="fast" aria-pressed="false" disabled><b>高速</b><small>LB 连按 2 次</small></button></div><p id="speed-help">默认低速，开始后可切换。</p></section>
+          <div class="robot-controls"><button id="step-toggle" aria-pressed="false">持续踏步</button><button id="recover-body" disabled>起身复位</button></div>
+          <div class="extra-controls"><span><kbd id="pause-key" aria-label="菜单键，三横线图标">≡</kbd> <span id="pause-key-copy">站立 / 行走</span></span><button id="show-touch" aria-expanded="false">屏幕方向键 ⌄</button></div>
+          <div id="touch-controls" hidden><div class="direction-pad" aria-label="屏幕方向键"><button data-hold="forward" aria-label="前进">↑</button><button data-hold="left" aria-label="左移">←</button><button data-hold="back" aria-label="后退">↓</button><button data-hold="right" aria-label="右移">→</button></div><div class="turn-pad"><button data-hold="turn-left" aria-label="向左转身">↶ 左转</button><button data-hold="turn-right" aria-label="向右转身">右转 ↷</button></div></div>
+          </div><section class="shortcut-guide" aria-label="飞智沙漠狐组合键操作"><div class="shortcut-heading"><span id="control-profile-title">电脑标准 · LT / RT 完整操作</span><small id="control-profile-hint">组合键可同时按住；LT 需满 2 秒，RT + A 直接按</small></div>
+          <div class="shortcut-group"><h4><i>RB</i> 做个动作 <small>站稳后按，可直接点卡片</small></h4><div class="performance-shortcuts" id="performance-shortcuts" role="group" aria-label="按住 RB 加彩色键直接跳舞，也可点击按钮"></div></div>
+          <div class="shortcut-group mode-shortcut-group"><h4><i id="mode-modifier-label">LT / RT</i> 切换状态 <small>先停稳，再切换</small></h4><div id="mode-cards" class="mode-cards" role="group" aria-label="当前设备的状态切换与调试入口"></div></div>
+          <p class="mode-shortcuts" id="mode-shortcuts">B 单独按为暂停，A 开始 / 继续。</p>
+          </section></div>
+          <section id="challenge-panel" aria-label="驾驶考场与舞台任务" hidden>
+            <div class="challenge-heading"><div><p id="challenge-eyebrow" class="eyebrow">DRIVING ACADEMY / 平地驾驶考场</p><h2 id="challenge-title">驶出展厅，到考场报到</h2></div><div class="challenge-heading-tools"><select id="course-level" aria-label="考场档位，切换将重开本局"><option value="practice">练习</option><option value="exam">考核</option><option value="advanced">进阶考核</option></select><output id="challenge-step">01 / 06</output></div></div>
+            <div id="challenge-route" class="challenge-route" aria-label="挑战进度"></div>
+            <p id="challenge-description" aria-live="polite"></p>
+            <div class="challenge-live"><b id="challenge-live" role="status"></b><div class="challenge-meter" role="progressbar" aria-label="当前挑战步骤进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="challenge-meter"></span></div></div>
+            <div id="challenge-controls" class="challenge-controls"><div class="challenge-driving"><b>左杆移动 · 右杆转向</b><div id="challenge-directions"><button data-hold="forward" aria-label="挑战前进">↑</button><button data-hold="back" aria-label="挑战后退">↓</button><button data-hold="left" aria-label="挑战左移">←</button><button data-hold="right" aria-label="挑战右移">→</button><button data-hold="turn-left" aria-label="挑战左转">↶</button><button data-hold="turn-right" aria-label="挑战右转">↷</button></div><button id="challenge-speed">低速 · 点此切高速</button></div><div class="challenge-actions"><button id="challenge-primary" class="primary">恢复行走</button><button id="challenge-hint">看操作提示</button></div></div>
+            <div id="show-program" hidden><b>本场节目 · 手柄按 RB + 对应彩色键，触屏直接点击</b><div class="show-program-buttons"><button id="show-action-0">A</button><button id="show-action-1">B</button><button id="show-action-2">X</button></div></div>
+            <p id="challenge-hint-copy" hidden></p><p id="challenge-keys"></p>
+            <div id="challenge-result" hidden><div class="challenge-result-heading"><div><span id="challenge-stars">★★★</span><b id="challenge-result-copy"></b></div><strong><output id="challenge-score">100</output><small> / 100</small></strong></div><p id="challenge-breakdown"></p><div class="round-review"><p id="challenge-review-metrics"></p><p id="challenge-review-impacts"></p><p id="challenge-review-next"></p></div></div>
+            <p id="challenge-knowledge"></p>
+          </section>
+          <section id="lab-panel" class="lab-panel" aria-label="吊架调试与舞蹈键位" hidden>
+            <div class="lab-heading"><div><b>调试工作台</b><small>吊架支撑 · 网页教学扩展</small></div><output id="lab-progress">0 / 3</output></div>
+            <div class="debug-tabs" role="group" aria-label="调试内容"><button data-debug-tab="joints" aria-pressed="true">01 关节实验</button><button data-debug-tab="bindings" aria-pressed="false">02 舞蹈键位</button></div>
+            <div id="lab-joint-content">
+            <div id="lab-joints" class="lab-joints" role="group" aria-label="选择关节实验"></div>
+            <p id="lab-help">左杆上下调节 · A 确认 · X 示范 · Y 复位</p>
+            <div class="lab-meters"><div><small>校准目标</small><output id="lab-goal">70°</output></div><div><small>指令角度</small><output id="lab-command">15°</output></div><div><small>模型实际角度</small><output id="lab-angle">15°</output></div><div><small>目标误差</small><output id="lab-error">55°</output></div></div>
+            <div class="lab-adjust"><button data-hold="lab-decrease" aria-label="向下调节关节">− 按住调节</button><button data-hold="lab-increase" aria-label="向上调节关节">+ 按住调节</button><button id="lab-confirm">A 确认校准</button></div>
+            <p id="lab-feedback" role="status"></p><p id="lab-knowledge"></p>
+            <div class="lab-actions"><button id="lab-demo">X 诊断示范</button><button id="lab-reset">Y 关节复位</button><button id="lab-exit">退出至阻尼</button></div>
+            </div>
+            <div id="bindings-content" hidden>
+              <p class="bindings-intro">给四个组合键换动作。选择 → 预览 → 保存，解挂后即可表演。</p>
+              <div id="bindings-grid" class="bindings-grid"></div>
+              <p id="bindings-status" role="status">仅更换 RB + A / B / X / Y 的动作，模式切换键保持原有操作。</p>
+              <p class="bindings-note">吊挂时只预览上肢；腿部、跳跃与后空翻在解挂后完整播放。键位保存在当前浏览器。</p>
+              <div class="bindings-actions"><button id="bindings-save" class="primary">保存键位</button><button id="bindings-default">恢复默认</button><button id="bindings-exit">站稳，准备解挂 ↗</button></div>
+            </div>
+          </section>
+          <section id="hoist-panel" class="hoist-panel" aria-label="吊挂体验操作" hidden>
+            <div class="hoist-heading"><div><p class="eyebrow">SUPPORT / 发现支撑的作用</p><h2 id="hoist-title">驶入吊挂位</h2></div><output id="hoist-step">1 / 4</output></div>
+            <div class="hoist-route" aria-label="吊挂体验进度"><span id="hoist-route-0" data-state="current"><b>01</b>驶入 H 圈</span><span id="hoist-route-1"><b>02</b>确认挂接</span><span id="hoist-route-2"><b>03</b>比较模式</span><span id="hoist-route-3"><b>04</b>落脚解挂</span></div>
+            <div class="hoist-live"><b id="hoist-support" data-supported="false" role="status">未挂接 · 无保护</b><div class="hoist-meter" role="progressbar" aria-label="停稳或吊带操作进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="hoist-progress"></span></div></div>
+            <p id="hoist-description" aria-live="polite">驾驶到门架下的金色 H 圈并停稳。</p>
+            <div class="hoist-mode-options" role="group" aria-label="比较有支撑的模式">
+              <button id="hoist-damp" data-hoist-mode="damp"><small id="hoist-damp-key">LT + B</small><b>阻尼</b><span>带阻力，慢慢放松</span></button>
+              <button id="hoist-zero" data-hoist-mode="zero"><small id="hoist-zero-key">LT + Y</small><b>零力矩</b><span>不出力，更快放松</span></button>
+              <button id="hoist-stand" data-hoist-mode="stand"><small id="hoist-stand-key">A 恢复</small><b>恢复站立</b><span>主动维持姿势</span></button>
+            </div>
+            <div class="hoist-bottom"><div class="hoist-drive"><b>左杆移动 · 右杆转身</b><div id="hoist-directions"><button data-hold="forward" aria-label="吊挂体验前进">↑</button><button data-hold="back" aria-label="吊挂体验后退">↓</button><button data-hold="left" aria-label="吊挂体验左移">←</button><button data-hold="right" aria-label="吊挂体验右移">→</button><button data-hold="turn-left" aria-label="吊挂体验左转">↶</button><button data-hold="turn-right" aria-label="吊挂体验右转">↷</button></div></div><div class="hoist-actions"><button id="hoist-primary" class="primary">A 确认挂接</button><button id="hoist-debug">进入调试 / 配舞蹈 ↗</button><button id="hoist-walk">恢复行走 ↗</button></div></div>
+            <p id="hoist-keys">A 挂接 / 恢复 / 解挂</p><p id="hoist-knowledge">网页吊带为教学示意，不连接实机。</p>
+          </section>
+          <section id="student-drive-work" hidden><button id="student-drive-play" type="button">播放摆姿作品</button><span id="student-drive-copy" role="status"></span></section>
+          <section id="reception-panel" aria-label="迎宾实训" hidden>
+            <div class="student-reception-head"><div><small id="reception-step"></small><h2 id="reception-title">迎宾实训</h2></div>
+              <div class="reception-options"><label>深度 <select id="reception-depth"><option value="basic">基础</option><option value="intermediate" selected>进阶</option><option value="engineering">工程</option></select></label><button id="reception-speed">低速 · 切换高速</button></div></div>
+            <blockquote id="reception-speech"></blockquote>
+            <div id="reception-readings"><div>距离 <b id="reception-distance"></b></div><div>朝向 <b id="reception-angle"></b></div><div>速度 <b id="reception-velocity"></b></div><div>转速 <b id="reception-turn"></b></div></div>
+            <p id="reception-follow" hidden></p>
+            <p id="reception-live" role="status"></p>
+            <button id="reception-primary" class="primary" hidden></button>
+            <div id="reception-actions" hidden><p>锁定站立后再回应，停下脚步才能稳定做手臂动作。</p><div>
+              <button id="reception-wave">挥手招呼</button><button id="reception-bow">礼貌鞠躬</button><button id="reception-invite">邀请指引</button><button id="reception-handshake">伸手握手</button></div></div>
+            <div id="reception-scorecard" hidden><strong><output id="reception-score"></output> / 100</strong><p id="reception-report"></p><p id="reception-metrics"></p><button class="primary" id="reception-next">接待下一位游客</button></div>
+            <div id="reception-directions" hidden><button data-hold="forward" aria-label="前进">↑</button><button data-hold="back" aria-label="后退">↓</button><button data-hold="left" aria-label="左移">←</button><button data-hold="right" aria-label="右移">→</button><button data-hold="turn-left" aria-label="左转">↶</button><button data-hold="turn-right" aria-label="右转">↷</button></div>
+          </section>
+          <p id="drive-message" role="status">先自由体验，或点上方“操作入门”，一步一步试。</p>
+        </section>
+        <section class="map-card"><div><span class="eyebrow">EXHIBITION MAP</span><b>校园考场，等你挑战</b><small><i class="map-dot"></i> G1 <i class="map-dot gold"></i> 当前目标</small></div><svg id="minimap" viewBox="0 0 180 150" role="img" aria-label="G1 和接待目标在展厅中的位置"><rect class="map-floor" x="6" y="6" width="168" height="138" rx="12"/><path class="map-route" d="M90 94 90 49 126 70"/><rect class="map-plinth" x="144" y="57" width="20" height="25" rx="3"/><rect class="map-plinth" x="16" y="57" width="20" height="25" rx="3"/><circle class="map-visitor" cx="90" cy="19" r="6"/><circle id="map-target" cx="90" cy="49" r="8"/><g id="map-robot"><circle r="9"/><path d="m0-6 4 10-4-2-4 2Z"/></g></svg></section>
+      </aside>
+    </div>
+    <footer><span>飞智手柄替代体验 · G1 网页模拟 · 动作与灯色为演示，不连接实机</span><a href="../input-check/">手柄按键检测 ↗</a><span class="footer-note">让好奇心，走得更远。</span></footer>
+  </main>
+  <button id="fullscreen-reenter" hidden>返回全屏 ↗</button>
+  <div id="fall-feedback" aria-hidden="true"></div>
+  <script src="app.js?v=20261208-first-paint" defer></script>
+  <script src="kiosk-b.js?v=20261208-first-paint" defer onerror="document.getElementById('g1-layout-status').textContent='界面加载失败，请刷新页面重试。'"></script>
+</body>
+</html>

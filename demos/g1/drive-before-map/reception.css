@@ -1,0 +1,44 @@
+#reception-panel { padding:14px; border:1px solid #c6cfb7; border-radius:8px }
+.reception-options { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:6px }
+#reception-speed { min-height:44px; white-space:nowrap; background:#f6f8ee }
+#reception-actions button,#reception-next { min-height:44px }
+#reception-scorecard strong { display:block; font-size:1.6em; margin:.3em 0 }
+body[data-experience=reception] #drive-message { display:none }
+body[data-experience=reception] .stage { position:relative }
+.stage .map-card { display:none }
+body[data-experience=reception] .stage .map-card {
+  display:block!important; position:absolute; top:55px; right:14px; width:clamp(105px,15vw,178px);
+  min-height:0; z-index:4; padding:0; margin:0; pointer-events:none; background:#f3f2ea; border-radius:12px; overflow:hidden;
+}
+body[data-experience=reception] .stage .map-card>div { display:none }
+body[data-experience=reception] .stage .map-card svg { display:block; width:100%; height:auto; max-width:none; max-height:none }
+#reception-panel { color:#17231b; background:#f3f2ea }
+.student-reception-head { display:flex; justify-content:space-between; align-items:start; gap:.5rem }
+.student-reception-head label { white-space:nowrap }
+#reception-speech { margin:.35em 0; padding:.35em .6em; border-left:4px solid #5d7f2c; background:#e6ecdc; font-weight:700 }
+#reception-readings { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px }
+#reception-readings div { background:#ebe5d5; padding:.35em .5em; border-radius:.5em }
+#reception-readings div[data-pass=true] { background:#dfeacb }
+#reception-readings b { display:block; font-size:.85em }
+#reception-live,#reception-follow,#reception-actions p { margin:.3em 0 }
+#reception-actions>div { display:grid; grid-template-columns:repeat(4,1fr); gap:6px }
+#reception-directions { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; position:sticky; bottom:0; margin-top:.3em; padding:.22em 0; background:#f3f2ea }
+#reception-directions button { min-height:48px; width:100%; touch-action:none }
+#reception-metrics { white-space:pre-line; font-variant-numeric:tabular-nums }
+body[data-experience=reception] .map-route { display:none }
+body.kb-drive[data-kb-context=reception] .stage .map-card { display:block!important; position:absolute; top:12px; right:12px; width:clamp(120px,16vw,178px); z-index:4; padding:0; margin:0; pointer-events:none }
+body.kb-drive .stage .map-card>div { display:none }
+body.kb-drive[data-kb-context=reception] .dashboard { padding-top:10px }
+body.kb-drive[data-kb-context=reception] .dashboard #reception-panel button,
+body.kb-drive[data-kb-context=reception] .dashboard #reception-depth { min-height:56px; height:auto; padding:4px 10px; font-size:clamp(16px,2.2vw,24px) }
+body.kb-drive[data-kb-context=reception] .dashboard #reception-directions button { min-height:78px; font-size:32px }
+body.kb-drive[data-kb-context=reception] #reception-panel h2 { margin:2px 0; font-size:clamp(22px,3vw,34px) }
+@media(max-width:600px){.reception-options{flex-direction:column;align-items:flex-end}#reception-readings{grid-template-columns:repeat(2,1fr)}#reception-actions>div{grid-template-columns:repeat(2,1fr)}}
+body.kb-drive[data-kb-context=reception] .stage .map-card { top:120px; right:28px; width:220px; background:#f3f2ea; border-radius:16px; overflow:hidden }
+body.kb-drive[data-kb-context=reception] .stage .map-card svg { display:block; width:100%; height:auto; max-width:none; max-height:none }
+body.kb-drive>main>#reception-directions { position:static; margin:0 24px 8px; padding:8px 0; flex:none }
+body.kb-drive>main>#reception-directions button { min-height:80px; border-radius:26px; border:2px solid var(--hair); background:#e6ecdc; color:var(--ink); font-size:32px }
+body.kb-drive[data-kb-context=reception] .drive-modes [data-drive-mode=debug] { display:grid }
+body.kb-drive[data-kb-context=reception] .kb-drive-knowledge { display:none }
+body[data-experience=reception] .stage #minimap { display:block; width:100%; height:auto; max-width:none; max-height:none }
+body.kb-drive[data-kb-context=reception] .stage #minimap { height:156px }
